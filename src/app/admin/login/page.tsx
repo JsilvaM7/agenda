@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ identifier: "", password: "" });
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       const res = await signIn("credentials", {
-        email: form.email,
+        identifier: form.identifier,
         password: form.password,
         isAdmin: "true",
         redirect: false,
@@ -44,8 +44,10 @@ export default function AdminLoginPage() {
             <div>
               <label className="block text-sm font-semibold text-gray-300 mb-2">Email</label>
               <input
-                type="email" required value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                type="email"
+                required
+                value={form.identifier}
+                onChange={(e) => setForm({ ...form, identifier: e.target.value })}
                 placeholder="admin@agenda.com"
                 className="w-full px-4 py-3 rounded-xl bg-gray-700 border border-gray-600 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
               />
@@ -53,14 +55,17 @@ export default function AdminLoginPage() {
             <div>
               <label className="block text-sm font-semibold text-gray-300 mb-2">Senha</label>
               <input
-                type="password" required value={form.password}
+                type="password"
+                required
+                value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 placeholder="Senha de administrador"
                 className="w-full px-4 py-3 rounded-xl bg-gray-700 border border-gray-600 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
               />
             </div>
             <button
-              type="submit" disabled={loading}
+              type="submit"
+              disabled={loading}
               className="w-full bg-orange-500 text-white font-bold py-3.5 rounded-xl hover:bg-orange-600 transition flex items-center justify-center gap-2 disabled:opacity-70"
             >
               {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Verificando...</> : "Entrar"}
