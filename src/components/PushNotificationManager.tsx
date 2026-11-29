@@ -27,19 +27,26 @@ export default function PushNotificationManager() {
     const perm = Notification.permission;
     if (perm === "denied") { setStatus("denied"); return; }
 
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
-    setStatus(sub ? "subscribed" : "unsubscribed");
+    try {
+      // Usa getRegistration em vez de .ready para não travar
+      const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+      if (!reg) {
+        setStatus("unsubscribed");
+        return;
+      }
+      const sub = await reg.pushManager.getSubscription();
+      setStatus(sub ? "subscribed" : "unsubscribed");
+    } catch {
+      setStatus("unsubscribed");
+    }
   }
 
   async function subscribe() {
     setLoading(true);
     try {
-      // Registra o service worker
       const reg = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
 
-      // Pede permissão ao usuário
       const perm = await Notification.requestPermission();
       if (perm !== "granted") {
         setStatus("denied");
@@ -47,17 +54,14 @@ export default function PushNotificationManager() {
         return;
       }
 
-      // Busca a chave pública VAPID do próprio servidor
       const res = await fetch("/api/notifications/subscribe");
       const { publicKey } = await res.json();
 
-      // Inscreve no navegador
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey),
       });
 
-      // Envia a subscription para o banco de dados
       await fetch("/api/notifications/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -77,10 +81,11 @@ export default function PushNotificationManager() {
   async function unsubscribe() {
     setLoading(true);
     try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      if (sub) await sub.unsubscribe();
-
+      const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+      if (reg) {
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) await sub.unsubscribe();
+      }
       await fetch("/api/notifications/subscribe", { method: "DELETE" });
       setStatus("unsubscribed");
       toast.success("Notificações desativadas");
@@ -90,8 +95,6 @@ export default function PushNotificationManager() {
       setLoading(false);
     }
   }
-
-  if (status === "loading") return null;
 
   if (status === "unsupported") {
     return (
@@ -129,14 +132,17 @@ export default function PushNotificationManager() {
     );
   }
 
+  // loading ou unsubscribed — sempre mostra o botão
   return (
     <button
       onClick={subscribe}
-      disabled={loading}
+      disabled={loading || status === "loading"}
       className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-400 to-orange-500 text-white font-semibold px-4 py-3 rounded-xl hover:from-orange-500 hover:to-orange-600 transition shadow-md shadow-orange-100 disabled:opacity-70"
     >
       {loading ? (
         <><Loader2 className="w-4 h-4 animate-spin" /> Ativando...</>
+      ) : status === "loading" ? (
+        <><Loader2 className="w-4 h-4 animate-spin" /> Verificando...</>
       ) : (
         <><Bell className="w-4 h-4" /> Ativar notificações no celular</>
       )}

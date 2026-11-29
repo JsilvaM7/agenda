@@ -13,15 +13,15 @@ function slugify(text: string) {
 
 function generateDefaultSlots() {
   const slots = [];
-  for (let day = 1; day <= 5; day++) {
-    for (let hour = 9; hour < 18; hour++) {
+  // Todos os 7 dias (0=Dom ... 6=Sáb), formato 24h, intervalos de 30min
+  for (let day = 0; day <= 6; day++) {
+    for (let hour = 0; hour < 24; hour++) {
       for (const min of [0, 30]) {
-        if (hour === 17 && min === 30) continue;
         const start = `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
         const endMin = min + 30 >= 60 ? 0 : min + 30;
-        const endHour = min + 30 >= 60 ? hour + 1 : hour;
+        const endHour = min + 30 >= 60 ? (hour + 1) % 24 : hour;
         const end = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
-        slots.push({ dayOfWeek: day, startTime: start, endTime: end });
+        slots.push({ dayOfWeek: day, startTime: start, endTime: end, active: true, duration: 30 });
       }
     }
   }
