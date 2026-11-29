@@ -29,19 +29,27 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.identifier || !credentials?.password) return null;
 
-        // Admin login (usa email e senha do .env)
+        // Admin login — compara com env vars (com fallbacks)
         if (credentials.isAdmin === "true") {
+          const adminEmail    = (process.env.ADMIN_EMAIL    ?? "admin@agenda.com").trim();
+          const adminPassword = (process.env.ADMIN_PASSWORD ?? "admin123").trim();
+          const inputEmail    = credentials.identifier.trim().toLowerCase();
+          const inputPassword = credentials.password.trim();
+
+          console.log("[Auth] Admin login attempt:", inputEmail, "| env email:", adminEmail);
+
           if (
-            credentials.identifier === process.env.ADMIN_EMAIL &&
-            credentials.password === process.env.ADMIN_PASSWORD
+            inputEmail    === adminEmail.toLowerCase() &&
+            inputPassword === adminPassword
           ) {
             return {
               id: "admin",
-              email: process.env.ADMIN_EMAIL,
+              email: adminEmail,
               name: "Administrador",
               role: "admin",
             };
           }
+          console.log("[Auth] Admin credentials mismatch");
           return null;
         }
 
