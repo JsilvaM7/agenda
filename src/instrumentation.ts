@@ -1,8 +1,5 @@
-// src/instrumentation.ts
-// Executado pelo Next.js na inicialização do servidor Node.js
+// instrumentation.ts — scheduler desabilitado temporariamente
+// O lembrete de 30min será feito via endpoint /api/cron/reminders
 export async function register() {
-  if (process.env.NEXT_RUNTIME === "nodejs") {
-    const { startReminderScheduler } = await import("./lib/scheduler");
-    startReminderScheduler();
-  }
+  // desabilitado para evitar crash no startup com node-cron
 }
