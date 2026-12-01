@@ -1,6 +1,6 @@
 import React from "react";
 import { Calendar } from "lucide-react";
-import MonstersDoorSymbol from "@/components/MonstersDoorSymbol";
+import ConglomerateBar from "@/components/ConglomerateBar";
 
 interface PublicAgendaHeaderProps {
   title: string;
@@ -9,7 +9,8 @@ interface PublicAgendaHeaderProps {
 }
 
 /**
- * Cabeçalho laranja das páginas públicas do cliente com a porta do Monstros S.A. no canto superior direito.
+ * Cabeçalho laranja das páginas públicas do cliente com a barra do conglomerado
+ * (Scrap BIS1, 11hr e Agenda Porta Monstros S.A.) no canto superior direito.
  */
 export default function PublicAgendaHeader({
   title,
@@ -17,11 +18,11 @@ export default function PublicAgendaHeader({
   description,
 }: PublicAgendaHeaderProps) {
   return (
-    <header className="relative bg-gradient-to-r from-orange-400 to-orange-500 text-white px-4 py-6 shadow-lg">
-      <div className="absolute top-2.5 right-3 sm:top-3 sm:right-6 pointer-events-none">
-        <MonstersDoorSymbol size={44} />
+    <header className="relative bg-gradient-to-r from-orange-400 to-orange-500 text-white px-4 pt-3 pb-6 sm:py-6 shadow-lg">
+      <div className="flex justify-end mb-3 lg:mb-0 lg:absolute lg:top-3 lg:right-5 z-10">
+        <ConglomerateBar variant="orange" />
       </div>
-      <div className="max-w-lg mx-auto text-center px-10 sm:px-14">
+      <div className="max-w-lg mx-auto text-center px-2 sm:px-6">
         <div className="inline-flex items-center gap-1.5 bg-white/20 text-white/90 text-xs font-semibold px-3 py-1 rounded-full mb-3">
           <Calendar className="w-3.5 h-3.5" />
           {badge}

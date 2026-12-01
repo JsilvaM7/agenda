@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Shield, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useI18n } from "@/components/I18nProvider";
+import ConglomerateBar from "@/components/ConglomerateBar";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -34,7 +35,11 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-900 p-4">
+    <main className="min-h-screen flex flex-col bg-gray-900 p-3 sm:p-4">
+      <div className="flex justify-end mb-2">
+        <ConglomerateBar variant="dark" />
+      </div>
+      <div className="flex-1 flex items-center justify-center">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-orange-900/40">
@@ -85,6 +90,7 @@ export default function AdminLoginPage() {
             </button>
           </form>
         </div>
+      </div>
       </div>
     </main>
   );

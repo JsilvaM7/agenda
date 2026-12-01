@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Calendar, Eye, EyeOff, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useI18n } from "@/components/I18nProvider";
+import ConglomerateBar from "@/components/ConglomerateBar";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,7 +37,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100 p-4">
+    <main className="min-h-screen flex flex-col bg-gradient-to-br from-orange-50 to-orange-100 p-3 sm:p-4">
+      <div className="flex justify-end mb-2">
+        <ConglomerateBar variant="light" />
+      </div>
+      <div className="flex-1 flex items-center justify-center">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -109,6 +114,7 @@ export default function LoginPage() {
             </Link>
           </p>
         </div>
+      </div>
       </div>
     </main>
   );

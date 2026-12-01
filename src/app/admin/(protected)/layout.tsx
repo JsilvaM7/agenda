@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Calendar, Users, LogOut, Shield } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/dictionaries";
+import ConglomerateBar from "@/components/ConglomerateBar";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const [session, locale] = await Promise.all([
@@ -39,6 +40,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Link href="/api/auth/signout?callbackUrl=/" className="text-gray-400 hover:text-red-400 text-sm flex items-center gap-1">
             <LogOut className="w-4 h-4" />
           </Link>
+          <ConglomerateBar variant="dark" compact />
         </div>
       </nav>
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">{children}</main>

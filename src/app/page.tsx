@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import AgendaBrandHeader from "@/components/AgendaBrandHeader";
+import ConglomerateBar from "@/components/ConglomerateBar";
 import { useI18n } from "@/components/I18nProvider";
 
 export default function HomePage() {
@@ -42,14 +43,17 @@ export default function HomePage() {
         position: "fixed",
         inset: 0,
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        flexDirection: "column",
         background: "linear-gradient(135deg, #fff7ed 0%, #ffffff 50%, #ffedd5 100%)",
-        padding: "1.5rem 1rem",
+        padding: "0.75rem 1rem 1.5rem",
         overflowY: "auto",
       }}
     >
-      <div style={{ width: "100%", maxWidth: "360px", marginTop: "-1.5rem" }}>
+      <div style={{ display: "flex", justifyContent: "flex-end", width: "100%", flexShrink: 0, marginBottom: "0.5rem" }}>
+        <ConglomerateBar variant="light" />
+      </div>
+      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: "100%", maxWidth: "360px" }}>
 
         <AgendaBrandHeader />
 
@@ -177,6 +181,7 @@ export default function HomePage() {
           </Link>
         </p>
 
+        </div>
       </div>
     </div>
   );
