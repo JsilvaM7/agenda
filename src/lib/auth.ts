@@ -102,3 +102,20 @@ export const authOptions: NextAuthOptions = {
     },
   },
 };
+
+export interface AgendaSessionUser {
+  id?: string;
+  role?: string;
+  businessSlug?: string;
+  name?: string | null;
+  email?: string | null;
+}
+
+/** Returns the authenticated merchant's user ID or null when unauthorized. */
+export function getMerchantUserId(session: { user?: unknown } | null): string | null {
+  const user = session?.user as AgendaSessionUser | undefined;
+  if (!user || user.role !== "merchant" || !user.id) {
+    return null;
+  }
+  return user.id;
+}

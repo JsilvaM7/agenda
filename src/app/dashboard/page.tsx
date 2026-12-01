@@ -8,6 +8,13 @@ import { format, startOfMonth, endOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import CopyLinkButton from "@/components/CopyLinkButton";
 import PushNotificationManager from "@/components/PushNotificationManager";
+import MerchantBookingsList from "@/components/MerchantBookingsList";
+import type { MerchantBookingItem } from "@/components/BookingMessagesModal";
+import {
+  BOOKING_PRICE_FORMATTED,
+  calculateBookingsAmountCents,
+  formatBRLFromCents,
+} from "@/lib/pricing";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -17,7 +24,15 @@ export default async function DashboardPage() {
     where: { userId },
     include: {
       bookings: {
-        include: { timeSlot: true },
+        include: {
+          timeSlot: true,
+          _count: { select: { messages: true } },
+          messages: {
+            take: 1,
+            orderBy: { createdAt: "desc" },
+            select: { sender: true },
+          },
+        },
         orderBy: { date: "desc" },
         take: 10,
       },
@@ -75,6 +90,22 @@ export default async function DashboardPage() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://agenda-e-dolphin.com";
   const publicLink = `${baseUrl}/b/${business.slug}`;
 
+  const recentBookings: MerchantBookingItem[] = business.bookings.slice(0, 8).map((b: any) => ({
+    id: b.id,
+    date: b.date.toISOString(),
+    clientName: b.clientName,
+    clientPhone: b.clientPhone,
+    message: b.message,
+    status: b.status,
+    hasClientPush: Boolean(b.clientPushSubscription),
+    timeSlot: {
+      startTime: b.timeSlot.startTime,
+      endTime: b.timeSlot.endTime,
+    },
+    _count: b._count,
+    lastMessageSender: b.messages?.[0]?.sender ?? null,
+  }));
+
   const stats = [
     {
       icon: <Calendar className="w-5 h-5 text-orange-500" />,
@@ -131,7 +162,7 @@ export default async function DashboardPage() {
             <p className="font-bold text-orange-700">⚠️ Fatura em atraso!</p>
             <p className="text-orange-600 text-sm mt-1">
               Você tem uma fatura de{" "}
-              <strong>R$ {(overdueInvoice.amountCents / 100).toFixed(2).replace(".", ",")}</strong>{" "}
+              <strong>{formatBRLFromCents(overdueInvoice.amountCents)}</strong>{" "}
               ({overdueInvoice.bookingCount} agendamentos em{" "}
               {format(new Date(overdueInvoice.year, overdueInvoice.month - 1), "MMMM/yyyy", { locale: ptBR })}) vencida.
             </p>
@@ -152,7 +183,7 @@ export default async function DashboardPage() {
           <div>
             <p className="text-white font-bold">Cobrança do plano Agenda</p>
             <p className="text-orange-100 text-xs">
-              Cada agendamento realizado custa <strong className="text-white">R$ 1,00</strong> —
+              Cada agendamento realizado custa <strong className="text-white">{BOOKING_PRICE_FORMATTED}</strong> —
               cobrado no final do mês
             </p>
           </div>
@@ -172,7 +203,7 @@ export default async function DashboardPage() {
               <div className="mt-3 pt-3 border-t border-orange-100">
                 <p className="text-xs text-gray-400">Valor estimado</p>
                 <p className="text-xl font-bold text-orange-500">
-                  R$ {thisMonthBookings.toFixed(2).replace(".", ",")}
+                  {formatBRLFromCents(calculateBookingsAmountCents(thisMonthBookings))}
                 </p>
               </div>
             </div>
@@ -223,7 +254,7 @@ export default async function DashboardPage() {
               </p>
               <ul className="space-y-2 text-xs text-gray-500">
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-400 font-bold flex-shrink-0">R$1</span>
+                  <span className="text-orange-400 font-bold flex-shrink-0">{BOOKING_PRICE_FORMATTED}</span>
                   por agendamento confirmado
                 </li>
                 <li className="flex items-start gap-2">
@@ -270,7 +301,7 @@ export default async function DashboardPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-gray-700">
-                        R$ {(inv.amountCents / 100).toFixed(2).replace(".", ",")}
+                        {formatBRLFromCents(inv.amountCents)}
                       </span>
                       <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
                         inv.status === "PAID"
@@ -374,56 +405,10 @@ export default async function DashboardPage() {
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-orange-50">
-            {business.bookings.slice(0, 8).map((booking: any) => (
-              <div
-                key={booking.id}
-                className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-orange-50/50 transition"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Users className="w-4 h-4 text-orange-500" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-800 text-sm">
-                      {booking.clientName || "Cliente anônimo"}
-                    </p>
-                    {booking.clientPhone && (
-                      <p className="text-xs text-gray-400">{booking.clientPhone}</p>
-                    )}
-                    {booking.message && (
-                      <p className="text-xs text-gray-400 italic truncate max-w-[200px]">
-                        &quot;{booking.message}&quot;
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-semibold text-gray-700">
-                    {format(new Date(booking.date), "dd/MM/yyyy", { locale: ptBR })}
-                  </p>
-                  <p className="text-xs text-orange-500 font-medium">
-                    {booking.timeSlot.startTime} — {booking.timeSlot.endTime}
-                  </p>
-                  <span
-                    className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full font-medium ${
-                      booking.status === "CONFIRMED"
-                        ? "bg-green-100 text-green-600"
-                        : booking.status === "CANCELLED"
-                        ? "bg-red-100 text-red-500"
-                        : "bg-orange-100 text-orange-600"
-                    }`}
-                  >
-                    {booking.status === "CONFIRMED"
-                      ? "Confirmado"
-                      : booking.status === "CANCELLED"
-                      ? "Cancelado"
-                      : "Pendente"}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <MerchantBookingsList
+            initialBookings={recentBookings}
+            businessName={business.name}
+          />
         )}
       </div>
     </div>

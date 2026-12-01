@@ -61,20 +61,33 @@ model TimeSlot {
 }
 
 model Booking {
-  id           String    @id @default(cuid())
-  date         DateTime
-  clientName   String?
-  clientPhone  String?
-  message      String?
-  status       String    @default("CONFIRMED")
-  reminderSent Boolean   @default(false)
-  invoiced     Boolean   @default(false)
-  businessId   String
-  business     Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  timeSlotId   String
-  timeSlot     TimeSlot  @relation(fields: [timeSlotId], references: [id])
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id                     String           @id @default(cuid())
+  date                   DateTime
+  clientName             String?
+  clientPhone            String?
+  message                String?
+  status                 String           @default("CONFIRMED")
+  reminderSent           Boolean          @default(false)
+  invoiced               Boolean          @default(false)
+  clientPushSubscription String?
+  businessId             String
+  business               Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  timeSlotId             String
+  timeSlot               TimeSlot         @relation(fields: [timeSlotId], references: [id])
+  messages               BookingMessage[]
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+}
+
+model BookingMessage {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sender    String   // "merchant" | "client"
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([bookingId, createdAt])
 }
 
 model Invoice {

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import AdminInvoiceActions from "@/components/AdminInvoiceActions";
+import { BOOKING_PRICE_FORMATTED, formatBRLFromCents } from "@/lib/pricing";
 import { Receipt, TrendingUp, AlertCircle, CheckCircle } from "lucide-react";
 
 export default async function AdminInvoicesPage() {
@@ -32,7 +33,7 @@ export default async function AdminInvoicesPage() {
     <div>
       <h1 className="text-2xl font-bold text-gray-800 mb-2">Faturas</h1>
       <p className="text-gray-400 text-sm mb-8">
-        R$1,00 por agendamento confirmado • Faturamento mensal
+        {BOOKING_PRICE_FORMATTED} por agendamento confirmado • Faturamento mensal
       </p>
 
       {/* Stats */}
@@ -40,21 +41,21 @@ export default async function AdminInvoicesPage() {
         <div className="bg-green-50 rounded-2xl border border-green-100 p-5">
           <CheckCircle className="w-5 h-5 text-green-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
-            R$ {(totalRevenueCents / 100).toFixed(2).replace(".", ",")}
+            {formatBRLFromCents(totalRevenueCents)}
           </p>
           <p className="text-xs text-gray-400 mt-1">Total recebido</p>
         </div>
         <div className="bg-yellow-50 rounded-2xl border border-yellow-100 p-5">
           <Receipt className="w-5 h-5 text-yellow-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
-            R$ {(pendingCents / 100).toFixed(2).replace(".", ",")}
+            {formatBRLFromCents(pendingCents)}
           </p>
           <p className="text-xs text-gray-400 mt-1">A receber</p>
         </div>
         <div className="bg-red-50 rounded-2xl border border-red-100 p-5">
           <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
-            R$ {(overdueCents / 100).toFixed(2).replace(".", ",")}
+            {formatBRLFromCents(overdueCents)}
           </p>
           <p className="text-xs text-gray-400 mt-1">Em atraso</p>
         </div>
@@ -84,7 +85,7 @@ export default async function AdminInvoicesPage() {
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="font-bold text-gray-700 text-sm">
-                    R$ {(inv.amountCents / 100).toFixed(2).replace(".", ",")}
+                    {formatBRLFromCents(inv.amountCents)}
                   </span>
                   <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
                     inv.status === "PAID"

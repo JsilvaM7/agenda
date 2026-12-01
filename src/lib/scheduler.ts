@@ -1,6 +1,7 @@
 import cron from "node-cron";
 import { prisma } from "./prisma";
 import { sendPushNotification, PushSubscriptionData } from "./push-notifications";
+import { calculateBookingsAmountCents } from "./pricing";
 import { format, endOfMonth, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -84,7 +85,7 @@ export function startReminderScheduler() {
         });
         if (bookingCount === 0) continue;
 
-        const amountCents = bookingCount * 100;
+        const amountCents = calculateBookingsAmountCents(bookingCount);
         await prisma.invoice.upsert({
           where: { businessId_month_year: { businessId: biz.id, month, year } },
           update: { bookingCount, amountCents },

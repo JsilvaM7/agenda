@@ -45,3 +45,33 @@ export async function sendPushNotification({
     return { success: false, error: error.message };
   }
 }
+
+/** Parses a stored JSON subscription, dispatches a Web Push notification, and cleans up expired ones. */
+export async function dispatchPushWithCleanup({
+  subscriptionJson,
+  title,
+  body,
+  data,
+  onExpired,
+}: {
+  subscriptionJson: string | null | undefined;
+  title: string;
+  body: string;
+  data?: Record<string, string>;
+  onExpired: () => Promise<void>;
+}): Promise<boolean> {
+  if (!subscriptionJson) return false;
+
+  let subscription: PushSubscriptionData;
+  try {
+    subscription = JSON.parse(subscriptionJson) as PushSubscriptionData;
+  } catch {
+    return false;
+  }
+
+  const result = await sendPushNotification({ subscription, title, body, data });
+  if (!result.success && result.reason === "subscription_expired") {
+    await onExpired();
+  }
+  return Boolean(result.success);
+}

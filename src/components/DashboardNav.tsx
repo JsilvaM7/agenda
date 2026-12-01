@@ -14,6 +14,7 @@ export default function DashboardNav({ user }: NavProps) {
 
   const links = [
     { href: "/dashboard", label: "Visão Geral", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { href: "/dashboard/bookings", label: "Agendamentos", icon: <Calendar className="w-4 h-4" /> },
     { href: "/dashboard/settings", label: "Configurações", icon: <Settings className="w-4 h-4" /> },
   ];
 

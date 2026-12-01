@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendPushNotification, PushSubscriptionData } from "@/lib/push-notifications";
+import { dispatchPushWithCleanup } from "@/lib/push-notifications";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -44,26 +44,25 @@ export async function POST(req: NextRequest) {
     });
 
     // Envia push notification via servidor próprio (sem Firebase)
-    if (booking.business.user.pushSubscription) {
-      const sub = JSON.parse(booking.business.user.pushSubscription) as PushSubscriptionData;
-      const dateFormatted = format(bookingDate, "dd/MM/yyyy", { locale: ptBR });
-      const clientInfo = booking.clientName || "Cliente";
+    const dateFormatted = format(bookingDate, "dd/MM/yyyy", { locale: ptBR });
+    const clientInfo = booking.clientName || "Cliente";
 
-      const result = await sendPushNotification({
-        subscription: sub,
-        title: "🗓️ Novo Agendamento!",
-        body: `${clientInfo} agendou para ${dateFormatted} às ${booking.timeSlot.startTime}`,
-        data: { bookingId: booking.id, type: "new_booking" },
-      });
-
-      // Remove subscription expirada
-      if (!result.success && result.reason === "subscription_expired") {
+    await dispatchPushWithCleanup({
+      subscriptionJson: booking.business.user.pushSubscription,
+      title: "🗓️ Novo Agendamento!",
+      body: `${clientInfo} agendou para ${dateFormatted} às ${booking.timeSlot.startTime}`,
+      data: {
+        bookingId: booking.id,
+        type: "new_booking",
+        url: `/dashboard/bookings?booking=${booking.id}`,
+      },
+      onExpired: async () => {
         await prisma.user.update({
           where: { id: booking.business.user.id },
           data: { pushSubscription: null },
         });
-      }
-    }
+      },
+    });
 
     return NextResponse.json({ success: true, bookingId: booking.id });
   } catch (error) {

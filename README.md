@@ -56,7 +56,7 @@ ADMIN_PASSWORD="admin123"
 
 ## 💰 Cobrança
 
-- R$ 1,00 por agendamento confirmado
+- R$ 0,20 por agendamento confirmado
 - Fatura gerada automaticamente no final do mês
 - Conta suspensa em caso de inadimplência
 

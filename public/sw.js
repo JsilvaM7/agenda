@@ -36,16 +36,18 @@ self.addEventListener("notificationclick", (event) => {
 
   if (event.action === "dismiss") return;
 
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/dashboard";
+
   event.waitUntil(
     clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
-        // Se já tem uma janela aberta, foca nela
         for (const client of clientList) {
-          if ("focus" in client) return client.focus();
+          if (client.url.includes(targetUrl) && "focus" in client) {
+            return client.focus();
+          }
         }
-        // Senão abre o dashboard
-        return clients.openWindow("/dashboard");
+        return clients.openWindow(targetUrl);
       })
   );
 });
