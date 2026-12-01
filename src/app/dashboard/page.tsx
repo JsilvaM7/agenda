@@ -2,10 +2,20 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { Calendar, Clock, Users, ExternalLink, TrendingUp, AlertCircle, CheckCircle, XCircle, Info, Bell } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  Users,
+  ExternalLink,
+  TrendingUp,
+  AlertCircle,
+  CheckCircle,
+  XCircle,
+  Info,
+  Bell,
+} from "lucide-react";
 import Link from "next/link";
 import { format, startOfMonth, endOfMonth } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import CopyLinkButton from "@/components/CopyLinkButton";
 import PushNotificationManager from "@/components/PushNotificationManager";
 import MerchantBookingsList from "@/components/MerchantBookingsList";
@@ -15,10 +25,18 @@ import {
   calculateBookingsAmountCents,
   formatBRLFromCents,
 } from "@/lib/pricing";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { getMessages } from "@/lib/i18n/dictionaries";
+import { formatMsg, getDateFnsLocale } from "@/lib/i18n/types";
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
-  const userId = (session!.user as any).id;
+  const [session, locale] = await Promise.all([
+    getServerSession(authOptions),
+    getRequestLocale(),
+  ]);
+  const messages = getMessages(locale);
+  const dateLocale = getDateFnsLocale(locale);
+  const userId = (session!.user as { id: string }).id;
 
   const business = await prisma.business.findUnique({
     where: { userId },
@@ -49,7 +67,6 @@ export default async function DashboardPage() {
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
 
-  // Agendamentos do mês atual (confirmados, não cancelados)
   const thisMonthBookings = await prisma.booking.count({
     where: {
       businessId: business.id,
@@ -58,19 +75,16 @@ export default async function DashboardPage() {
     },
   });
 
-  // Total de agendamentos
   const totalBookings = await prisma.booking.count({
     where: { businessId: business.id },
   });
 
-  // Fatura do mês atual (se existir)
   const currentInvoice = business.invoices.find(
-    (inv: any) => inv.month === now.getMonth() + 1 && inv.year === now.getFullYear()
+    (inv) => inv.month === now.getMonth() + 1 && inv.year === now.getFullYear()
   );
 
-  // Fatura em atraso (OVERDUE)
   const overdueInvoice = business.invoices.find(
-    (inv: any) => inv.status === "OVERDUE"
+    (inv) => inv.status === "OVERDUE"
   );
 
   const today = new Date();
@@ -78,19 +92,19 @@ export default async function DashboardPage() {
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
 
-  const todayBookings = business.bookings.filter((b: any) => {
+  const todayBookings = business.bookings.filter((b) => {
     const d = new Date(b.date);
     return d >= today && d < tomorrow && b.status !== "CANCELLED";
   }).length;
 
   const upcoming = business.bookings.filter(
-    (b: any) => new Date(b.date) >= today && b.status !== "CANCELLED"
+    (b) => new Date(b.date) >= today && b.status !== "CANCELLED"
   ).length;
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://agenda-e-dolphin.com";
   const publicLink = `${baseUrl}/b/${business.slug}`;
 
-  const recentBookings: MerchantBookingItem[] = business.bookings.slice(0, 8).map((b: any) => ({
+  const recentBookings: MerchantBookingItem[] = business.bookings.slice(0, 8).map((b) => ({
     id: b.id,
     date: b.date.toISOString(),
     clientName: b.clientName,
@@ -109,29 +123,31 @@ export default async function DashboardPage() {
   const stats = [
     {
       icon: <Calendar className="w-5 h-5 text-orange-500" />,
-      label: "Total de agendamentos",
+      label: messages.dashboard.statTotal,
       value: totalBookings,
       bg: "bg-orange-50",
     },
     {
       icon: <Clock className="w-5 h-5 text-blue-500" />,
-      label: "Hoje",
+      label: messages.dashboard.statToday,
       value: todayBookings,
       bg: "bg-blue-50",
     },
     {
       icon: <TrendingUp className="w-5 h-5 text-green-500" />,
-      label: "Próximos",
+      label: messages.dashboard.statUpcoming,
       value: upcoming,
       bg: "bg-green-50",
     },
     {
       icon: <Users className="w-5 h-5 text-purple-500" />,
-      label: "Mês atual",
+      label: messages.dashboard.statThisMonth,
       value: thisMonthBookings,
       bg: "bg-purple-50",
     },
   ];
+
+  const firstName = session!.user!.name?.split(" ")[0] || business.name;
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -141,15 +157,9 @@ export default async function DashboardPage() {
         <div className="bg-red-50 border-2 border-red-300 rounded-2xl p-5 flex items-start gap-4">
           <XCircle className="w-8 h-8 text-red-500 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-red-700 text-lg">⛔ Conta pausada por inadimplência</p>
-            <p className="text-red-600 text-sm mt-1">
-              Sua conta está suspensa. Sua página de agendamento está{" "}
-              <strong>offline</strong> e clientes não conseguem agendar.
-            </p>
-            <p className="text-red-500 text-sm mt-2">
-              Para reativar, pague a fatura pendente e entre em contato via{" "}
-              <strong>suporte@agenda-e-dolphin.com</strong>.
-            </p>
+            <p className="font-bold text-red-700 text-lg">{messages.dashboard.suspendedTitle}</p>
+            <p className="text-red-600 text-sm mt-1">{messages.dashboard.suspendedLine1}</p>
+            <p className="text-red-500 text-sm mt-2">{messages.dashboard.suspendedLine2}</p>
           </div>
         </div>
       )}
@@ -159,19 +169,20 @@ export default async function DashboardPage() {
         <div className="bg-orange-50 border-2 border-orange-300 rounded-2xl p-5 flex items-start gap-4">
           <AlertCircle className="w-7 h-7 text-orange-500 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-bold text-orange-700">⚠️ Fatura em atraso!</p>
+            <p className="font-bold text-orange-700">{messages.dashboard.overdueTitle}</p>
             <p className="text-orange-600 text-sm mt-1">
-              Você tem uma fatura de{" "}
-              <strong>{formatBRLFromCents(overdueInvoice.amountCents)}</strong>{" "}
-              ({overdueInvoice.bookingCount} agendamentos em{" "}
-              {format(new Date(overdueInvoice.year, overdueInvoice.month - 1), "MMMM/yyyy", { locale: ptBR })}) vencida.
+              {formatMsg(messages.dashboard.overdueDetail, {
+                amount: formatBRLFromCents(overdueInvoice.amountCents),
+                count: overdueInvoice.bookingCount,
+                month: format(
+                  new Date(overdueInvoice.year, overdueInvoice.month - 1),
+                  messages.common.monthSlashYearFormat,
+                  { locale: dateLocale }
+                ),
+              })}
             </p>
-            <p className="text-orange-500 text-sm mt-1">
-              Se não paga em breve, sua conta será <strong>pausada automaticamente</strong>.
-            </p>
-            <p className="text-orange-500 text-sm mt-1 font-medium">
-              Entre em contato: suporte@agenda-e-dolphin.com
-            </p>
+            <p className="text-orange-500 text-sm mt-1">{messages.dashboard.overdueWarning}</p>
+            <p className="text-orange-500 text-sm mt-1 font-medium">{messages.dashboard.contactEmail}</p>
           </div>
         </div>
       )}
@@ -181,10 +192,9 @@ export default async function DashboardPage() {
         <div className="bg-gradient-to-r from-orange-400 to-orange-500 px-6 py-4 flex items-center gap-3">
           <Info className="w-5 h-5 text-white/80 flex-shrink-0" />
           <div>
-            <p className="text-white font-bold">Cobrança do plano Agenda</p>
+            <p className="text-white font-bold">{messages.dashboard.billingTitle}</p>
             <p className="text-orange-100 text-xs">
-              Cada agendamento realizado custa <strong className="text-white">{BOOKING_PRICE_FORMATTED}</strong> —
-              cobrado no final do mês
+              {formatMsg(messages.dashboard.billingSubtitle, { price: BOOKING_PRICE_FORMATTED })}
             </p>
           </div>
         </div>
@@ -194,14 +204,12 @@ export default async function DashboardPage() {
             {/* Mês atual */}
             <div className="bg-orange-50 rounded-xl p-4 border border-orange-100">
               <p className="text-xs text-orange-500 font-semibold uppercase tracking-wide mb-1">
-                {format(now, "MMMM yyyy", { locale: ptBR })}
+                {format(now, messages.common.monthYearFormat, { locale: dateLocale })}
               </p>
-              <p className="text-3xl font-extrabold text-gray-800">
-                {thisMonthBookings}
-              </p>
-              <p className="text-sm text-gray-500 mt-0.5">agendamentos</p>
+              <p className="text-3xl font-extrabold text-gray-800">{thisMonthBookings}</p>
+              <p className="text-sm text-gray-500 mt-0.5">{messages.dashboard.bookingsUnit}</p>
               <div className="mt-3 pt-3 border-t border-orange-100">
-                <p className="text-xs text-gray-400">Valor estimado</p>
+                <p className="text-xs text-gray-400">{messages.dashboard.estimatedValue}</p>
                 <p className="text-xl font-bold text-orange-500">
                   {formatBRLFromCents(calculateBookingsAmountCents(thisMonthBookings))}
                 </p>
@@ -211,38 +219,40 @@ export default async function DashboardPage() {
             {/* Status da fatura atual */}
             <div className="bg-white rounded-xl p-4 border border-gray-100">
               <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">
-                Status da fatura
+                {messages.dashboard.invoiceStatusTitle}
               </p>
               {currentInvoice ? (
                 <>
-                  <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold mt-1 ${
-                    currentInvoice.status === "PAID"
-                      ? "bg-green-100 text-green-700"
-                      : currentInvoice.status === "OVERDUE"
-                      ? "bg-red-100 text-red-600"
-                      : "bg-yellow-100 text-yellow-700"
-                  }`}>
+                  <div
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold mt-1 ${
+                      currentInvoice.status === "PAID"
+                        ? "bg-green-100 text-green-700"
+                        : currentInvoice.status === "OVERDUE"
+                        ? "bg-red-100 text-red-600"
+                        : "bg-yellow-100 text-yellow-700"
+                    }`}
+                  >
                     {currentInvoice.status === "PAID" ? (
-                      <><CheckCircle className="w-4 h-4" /> Pago</>
+                      <><CheckCircle className="w-4 h-4" /> {messages.dashboard.invoicePaid}</>
                     ) : currentInvoice.status === "OVERDUE" ? (
-                      <><XCircle className="w-4 h-4" /> Vencida</>
+                      <><XCircle className="w-4 h-4" /> {messages.dashboard.invoiceOverdue}</>
                     ) : (
-                      <><AlertCircle className="w-4 h-4" /> Pendente</>
+                      <><AlertCircle className="w-4 h-4" /> {messages.dashboard.invoicePending}</>
                     )}
                   </div>
                   <p className="text-xs text-gray-400 mt-2">
-                    Vence em:{" "}
-                    {format(new Date(currentInvoice.dueDate), "dd/MM/yyyy", { locale: ptBR })}
+                    {messages.dashboard.dueOn}{" "}
+                    {format(new Date(currentInvoice.dueDate), messages.common.dateShortFormat, {
+                      locale: dateLocale,
+                    })}
                   </p>
                 </>
               ) : (
                 <>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold mt-1 bg-green-100 text-green-700">
-                    <CheckCircle className="w-4 h-4" /> Em dia
+                    <CheckCircle className="w-4 h-4" /> {messages.dashboard.upToDate}
                   </div>
-                  <p className="text-xs text-gray-400 mt-2">
-                    Fatura gerada no final do mês
-                  </p>
+                  <p className="text-xs text-gray-400 mt-2">{messages.dashboard.generatedEndOfMonth}</p>
                 </>
               )}
             </div>
@@ -250,24 +260,26 @@ export default async function DashboardPage() {
             {/* Regras */}
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
               <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide mb-3">
-                Como funciona
+                {messages.dashboard.howItWorks}
               </p>
               <ul className="space-y-2 text-xs text-gray-500">
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-400 font-bold flex-shrink-0">{BOOKING_PRICE_FORMATTED}</span>
-                  por agendamento confirmado
+                  <span className="text-orange-400 font-bold flex-shrink-0">
+                    {BOOKING_PRICE_FORMATTED}
+                  </span>
+                  {messages.dashboard.rulePerBooking}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-orange-400 font-bold flex-shrink-0">📅</span>
-                  Fatura gerada no último dia do mês
+                  {messages.dashboard.ruleEndOfMonth}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-orange-400 font-bold flex-shrink-0">💳</span>
-                  Pagamento via PIX ou transferência
+                  {messages.dashboard.rulePaymentMethod}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-red-400 font-bold flex-shrink-0">⛔</span>
-                  Sem pagamento = conta pausada
+                  {messages.dashboard.ruleNoPayment}
                 </li>
               </ul>
               <a
@@ -283,34 +295,42 @@ export default async function DashboardPage() {
           {business.invoices.length > 0 && (
             <div className="mt-5 pt-5 border-t border-gray-100">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">
-                Histórico de faturas
+                {messages.dashboard.invoiceHistory}
               </p>
               <div className="space-y-2">
-                {business.invoices.map((inv: any) => (
+                {business.invoices.map((inv) => (
                   <div
                     key={inv.id}
                     className="flex items-center justify-between py-2 px-3 rounded-xl bg-gray-50 border border-gray-100"
                   >
                     <div>
                       <span className="text-sm font-semibold text-gray-700">
-                        {format(new Date(inv.year, inv.month - 1), "MMMM yyyy", { locale: ptBR })}
+                        {format(new Date(inv.year, inv.month - 1), messages.common.monthYearFormat, {
+                          locale: dateLocale,
+                        })}
                       </span>
                       <span className="text-xs text-gray-400 ml-2">
-                        {inv.bookingCount} agendamentos
+                        {inv.bookingCount} {messages.dashboard.bookingsUnit}
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-gray-700">
                         {formatBRLFromCents(inv.amountCents)}
                       </span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                        inv.status === "PAID"
-                          ? "bg-green-100 text-green-600"
+                      <span
+                        className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                          inv.status === "PAID"
+                            ? "bg-green-100 text-green-600"
+                            : inv.status === "OVERDUE"
+                            ? "bg-red-100 text-red-600"
+                            : "bg-yellow-100 text-yellow-600"
+                        }`}
+                      >
+                        {inv.status === "PAID"
+                          ? `✓ ${messages.dashboard.invoicePaid}`
                           : inv.status === "OVERDUE"
-                          ? "bg-red-100 text-red-600"
-                          : "bg-yellow-100 text-yellow-600"
-                      }`}>
-                        {inv.status === "PAID" ? "✓ Pago" : inv.status === "OVERDUE" ? "Vencida" : "Pendente"}
+                          ? messages.dashboard.invoiceOverdue
+                          : messages.dashboard.invoicePending}
                       </span>
                     </div>
                   </div>
@@ -325,10 +345,10 @@ export default async function DashboardPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">
-            Olá, {session!.user!.name?.split(" ")[0]}! 👋
+            {formatMsg(messages.dashboard.greeting, { name: firstName })}
           </h1>
           <p className="text-gray-400 mt-1 text-sm">
-            Visão geral do{" "}
+            {messages.dashboard.overviewOf}{" "}
             <span className="font-semibold text-orange-500">{business.name}</span>
           </p>
         </div>
@@ -338,7 +358,7 @@ export default async function DashboardPage() {
           className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-400 to-orange-500 text-white font-semibold px-5 py-2.5 rounded-xl hover:from-orange-500 hover:to-orange-600 transition shadow-md shadow-orange-200 text-sm"
         >
           <ExternalLink className="w-4 h-4" />
-          Ver minha página
+          {messages.dashboard.viewMyPage}
         </Link>
       </div>
 
@@ -361,7 +381,7 @@ export default async function DashboardPage() {
       {/* Link da agenda */}
       <div className="bg-gradient-to-r from-orange-400 to-orange-500 rounded-2xl p-5 text-white shadow-lg shadow-orange-200">
         <p className="text-sm font-medium text-orange-100 mb-2">
-          🔗 Seu link de agendamento — compartilhe com seus clientes!
+          {messages.dashboard.shareLinkTitle}
         </p>
         <div className="flex items-center gap-3 flex-wrap">
           <code className="bg-white/20 px-3 py-1.5 rounded-xl text-sm font-mono break-all flex-1">
@@ -375,34 +395,29 @@ export default async function DashboardPage() {
       <div className="bg-white rounded-2xl border border-orange-100 shadow-sm p-5">
         <div className="flex items-center gap-2 mb-3">
           <Bell className="w-5 h-5 text-orange-400" />
-          <h2 className="font-bold text-gray-800">Notificações no Celular</h2>
+          <h2 className="font-bold text-gray-800">{messages.dashboard.mobileNotifTitle}</h2>
         </div>
-        <p className="text-sm text-gray-400 mb-4">
-          Ative para receber aviso quando alguém agendar e 30 minutos antes do horário.
-          Funciona direto pelo navegador — sem precisar de nenhum app externo.
-        </p>
+        <p className="text-sm text-gray-400 mb-4">{messages.dashboard.mobileNotifDesc}</p>
         <PushNotificationManager />
       </div>
 
       {/* Agendamentos recentes */}
       <div className="bg-white rounded-2xl border border-orange-100 shadow-sm">
         <div className="p-5 border-b border-orange-50 flex items-center justify-between">
-          <h2 className="font-bold text-gray-800">Agendamentos Recentes</h2>
+          <h2 className="font-bold text-gray-800">{messages.dashboard.recentBookingsTitle}</h2>
           <Link
             href="/dashboard/bookings"
             className="text-orange-500 text-sm font-medium hover:text-orange-600"
           >
-            Ver todos →
+            {messages.dashboard.viewAllLink}
           </Link>
         </div>
 
-        {business.bookings.length === 0 ? (
+        {recentBookings.length === 0 ? (
           <div className="p-10 text-center">
             <Calendar className="w-12 h-12 text-orange-200 mx-auto mb-3" />
-            <p className="text-gray-500 font-medium">Nenhum agendamento ainda</p>
-            <p className="text-gray-400 text-sm mt-1">
-              Compartilhe seu link para começar a receber agendamentos!
-            </p>
+            <p className="text-gray-500 font-medium">{messages.dashboard.noBookingsTitle}</p>
+            <p className="text-gray-400 text-sm mt-1">{messages.dashboard.noBookingsDesc}</p>
           </div>
         ) : (
           <MerchantBookingsList

@@ -3,14 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { dispatchPushWithCleanup } from "@/lib/push-notifications";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { parseAcceptLanguage } from "@/lib/i18n/types";
+import { getMessages } from "@/lib/i18n/dictionaries";
 
 export async function POST(req: NextRequest) {
+  const messages = getMessages(parseAcceptLanguage(req.headers.get("accept-language")));
   try {
     const { businessId, timeSlotId, date, clientName, clientPhone, message } =
       await req.json();
 
     if (!businessId || !timeSlotId || !date) {
-      return NextResponse.json({ error: "Campos obrigatórios faltando" }, { status: 400 });
+      return NextResponse.json({ error: messages.booking.missingFieldsError }, { status: 400 });
     }
 
     const bookingDate = new Date(date);
@@ -21,7 +24,7 @@ export async function POST(req: NextRequest) {
     });
     if (conflict) {
       return NextResponse.json(
-        { error: "Este horário já foi reservado. Escolha outro." },
+        { error: messages.booking.slotConflictError },
         { status: 409 }
       );
     }
@@ -67,6 +70,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, bookingId: booking.id });
   } catch (error) {
     console.error("Erro ao criar agendamento:", error);
-    return NextResponse.json({ error: "Erro interno do servidor" }, { status: 500 });
+    return NextResponse.json({ error: messages.common.internalError }, { status: 500 });
   }
 }

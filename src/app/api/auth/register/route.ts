@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { parseAcceptLanguage } from "@/lib/i18n/types";
+import { getMessages } from "@/lib/i18n/dictionaries";
 
 function slugify(text: string) {
   return text
@@ -29,19 +31,20 @@ function generateDefaultSlots() {
 }
 
 export async function POST(req: NextRequest) {
+  const messages = getMessages(parseAcceptLanguage(req.headers.get("accept-language")));
   try {
     const { businessName, password } = await req.json();
 
     if (!businessName || !password) {
       return NextResponse.json(
-        { error: "Nome do serviço e senha são obrigatórios" },
+        { error: messages.auth.requiredFields },
         { status: 400 }
       );
     }
 
     if (password.length < 6) {
       return NextResponse.json(
-        { error: "A senha precisa ter pelo menos 6 caracteres" },
+        { error: messages.auth.passwordMinLength },
         { status: 400 }
       );
     }
@@ -50,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     if (!slug) {
       return NextResponse.json(
-        { error: "Nome de serviço inválido" },
+        { error: messages.auth.invalidServiceName },
         { status: 400 }
       );
     }
@@ -59,7 +62,7 @@ export async function POST(req: NextRequest) {
     const existingBusiness = await prisma.business.findUnique({ where: { slug } });
     if (existingBusiness) {
       return NextResponse.json(
-        { error: "Este nome de serviço já está em uso. Tente outro." },
+        { error: messages.auth.serviceNameInUse },
         { status: 409 }
       );
     }
@@ -86,6 +89,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, slug: user.business?.slug });
   } catch (error) {
     console.error("Erro ao criar conta:", error);
-    return NextResponse.json({ error: "Erro interno do servidor" }, { status: 500 });
+    return NextResponse.json({ error: messages.common.internalError }, { status: 500 });
   }
 }

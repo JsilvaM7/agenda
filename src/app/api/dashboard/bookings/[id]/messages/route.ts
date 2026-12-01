@@ -4,6 +4,8 @@ import { authOptions, getMerchantUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { dispatchPushWithCleanup } from "@/lib/push-notifications";
 import { buildBookingMessageThread, parseMessageContent } from "@/lib/booking-messages";
+import { parseAcceptLanguage } from "@/lib/i18n/types";
+import { getMessages } from "@/lib/i18n/dictionaries";
 
 async function findOwnedBooking(bookingId: string, userId: string) {
   const booking = await prisma.booking.findUnique({
@@ -63,21 +65,22 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const messages = getMessages(parseAcceptLanguage(req.headers.get("accept-language")));
   try {
     const session = await getServerSession(authOptions);
     const userId = getMerchantUserId(session);
     if (!userId) {
-      return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+      return NextResponse.json({ error: messages.common.unauthorized }, { status: 401 });
     }
 
     const { id } = await context.params;
     const booking = await findOwnedBooking(id, userId);
     if (!booking) {
-      return NextResponse.json({ error: "Agendamento não encontrado" }, { status: 404 });
+      return NextResponse.json({ error: messages.common.notFound }, { status: 404 });
     }
 
     const body = await req.json();
-    const parsed = parseMessageContent(body?.content);
+    const parsed = parseMessageContent(body?.content, messages);
     if (!parsed.ok) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }

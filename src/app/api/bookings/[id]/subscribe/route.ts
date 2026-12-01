@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { parseAcceptLanguage } from "@/lib/i18n/types";
+import { getMessages } from "@/lib/i18n/dictionaries";
 
 // GET /api/bookings/[id]/subscribe — chave VAPID pública + status de inscrição do agendamento
 export async function GET(
@@ -29,12 +31,13 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const messages = getMessages(parseAcceptLanguage(req.headers.get("accept-language")));
   try {
     const { id } = await context.params;
     const subscription = await req.json();
 
     if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
-      return NextResponse.json({ error: "Subscription inválida" }, { status: 400 });
+      return NextResponse.json({ error: messages.push.invalidSub }, { status: 400 });
     }
 
     const existing = await prisma.booking.findUnique({
@@ -42,7 +45,7 @@ export async function POST(
       select: { id: true },
     });
     if (!existing) {
-      return NextResponse.json({ error: "Agendamento não encontrado" }, { status: 404 });
+      return NextResponse.json({ error: messages.common.notFound }, { status: 404 });
     }
 
     await prisma.booking.update({

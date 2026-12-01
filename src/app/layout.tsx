@@ -3,28 +3,37 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { Providers } from "@/components/Providers";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { getMessages } from "@/lib/i18n/dictionaries";
+import { getHtmlLang } from "@/lib/i18n/types";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "Agenda — Agendamentos Online",
-  description:
-    "Sistema de agendamento online para pequenas empresas. Fácil, rápido e gratuito.",
-  keywords: ["agendamento", "agenda online", "pequenas empresas", "booking"],
-  manifest: "/manifest.json",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+
+  return {
+    title: messages.meta.title,
+    description: messages.meta.description,
+    keywords: ["agendamento", "agenda online", "booking", "rendez-vous"],
+    manifest: "/manifest.json",
+  };
+}
 
 export const viewport = {
   themeColor: "#ff8c42",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+
   return (
-    <html lang="pt-BR">
+    <html lang={getHtmlLang(locale)}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -33,7 +42,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.className} bg-orange-50 text-gray-800 antialiased min-h-screen`}>
-        <Providers>
+        <Providers initialLocale={locale}>
           {children}
           <Toaster
             position="top-center"

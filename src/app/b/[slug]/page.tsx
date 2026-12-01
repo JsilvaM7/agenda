@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { DayPicker } from "react-day-picker";
-import { ptBR } from "date-fns/locale";
 import { format, startOfDay } from "date-fns";
 import {
   Calendar, Clock, Phone, User, MessageSquare,
@@ -14,6 +13,8 @@ import toast from "react-hot-toast";
 import "react-day-picker/dist/style.css";
 import PushNotificationManager from "@/components/PushNotificationManager";
 import PublicAgendaHeader from "@/components/PublicAgendaHeader";
+import { useI18n } from "@/components/I18nProvider";
+import { formatMsg } from "@/lib/i18n/types";
 
 interface Business {
   id: string;
@@ -41,6 +42,7 @@ interface SavedClientBooking {
 
 export default function BookingPage() {
   const { slug } = useParams() as { slug: string };
+  const { messages, dateLocale, dayPickerLocale } = useI18n();
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading]   = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -105,11 +107,11 @@ export default function BookingPage() {
       const data = await res.json();
       setSlots(data.slots || []);
     } catch {
-      toast.error("Erro ao carregar horários");
+      toast.error(messages.booking.loadingSlotsError);
     } finally {
       setSlotsLoading(false);
     }
-  }, [slug]);
+  }, [slug, messages.booking.loadingSlotsError]);
 
   function handleDateSelect(date: Date | undefined) {
     if (!date) return;
@@ -142,7 +144,7 @@ export default function BookingPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Erro ao realizar agendamento");
+        toast.error(data.error || messages.booking.bookError);
         if (res.status === 409) {
           fetchSlots(selectedDate);
           setSelectedSlot(null);
@@ -186,8 +188,8 @@ export default function BookingPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-orange-50 p-4 text-center">
         <div className="text-6xl mb-4">🔍</div>
-        <h1 className="text-2xl font-bold text-gray-700 mb-2">Agenda não encontrada</h1>
-        <p className="text-gray-400">Verifique o link e tente novamente.</p>
+        <h1 className="text-2xl font-bold text-gray-700 mb-2">{messages.booking.notFoundTitle}</h1>
+        <p className="text-gray-400">{messages.booking.notFoundDesc}</p>
       </div>
     );
   }
@@ -198,7 +200,7 @@ export default function BookingPage() {
       {/* ── Header ── */}
       <PublicAgendaHeader
         title={business.name}
-        badge={business.category || "Agendamento Online"}
+        badge={business.category || messages.booking.onlineBookingBadge}
         description={business.description}
       />
 
@@ -209,9 +211,9 @@ export default function BookingPage() {
         {step !== "success" && (
           <div className="flex items-center gap-2 mb-6">
             {[
-              { key: "calendar", label: "Data" },
-              { key: "time",     label: "Horário" },
-              { key: "form",     label: "Dados" },
+              { key: "calendar", label: messages.booking.stepDate },
+              { key: "time",     label: messages.booking.stepTime },
+              { key: "form",     label: messages.booking.stepData },
             ].map((s, i) => {
               const steps      = ["calendar", "time", "form"];
               const currentIdx = steps.indexOf(step);
@@ -243,7 +245,7 @@ export default function BookingPage() {
               <div className="bg-white rounded-2xl shadow-sm border border-orange-200 p-4">
                 <p className="text-xs font-bold text-orange-500 uppercase tracking-wide mb-2.5 flex items-center gap-1.5">
                   <MessageSquare className="w-3.5 h-3.5" />
-                  Seus agendamentos e mensagens
+                  {messages.booking.savedBookingsTitle}
                 </p>
                 <div className="space-y-2">
                   {savedBookings.map((sb) => (
@@ -254,14 +256,14 @@ export default function BookingPage() {
                     >
                       <div className="text-left">
                         <p className="text-sm font-semibold text-gray-800">
-                          {format(new Date(sb.date), "dd/MM/yyyy", { locale: ptBR })} • {sb.startTime}
+                          {format(new Date(sb.date), messages.common.dateShortFormat, { locale: dateLocale })} • {sb.startTime}
                         </p>
                         {sb.clientName && (
                           <p className="text-xs text-gray-500">{sb.clientName}</p>
                         )}
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 flex-shrink-0">
-                        Mensagens <ArrowRight className="w-3.5 h-3.5" />
+                        {messages.booking.messagesLink} <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </Link>
                   ))}
@@ -270,14 +272,14 @@ export default function BookingPage() {
             )}
 
             <div>
-              <h2 className="text-xl font-bold text-gray-800 mb-1">Escolha uma data</h2>
-              <p className="text-gray-400 text-sm mb-5">Selecione o dia que deseja agendar</p>
+              <h2 className="text-xl font-bold text-gray-800 mb-1">{messages.booking.chooseDateTitle}</h2>
+              <p className="text-gray-400 text-sm mb-5">{messages.booking.chooseDateSubtitle}</p>
               <div className="bg-white rounded-2xl shadow-sm border border-orange-100 p-4 flex justify-center">
                 <DayPicker
                   mode="single"
                   selected={selectedDate}
                   onSelect={handleDateSelect}
-                  locale={ptBR}
+                  locale={dayPickerLocale}
                   disabled={[{ before: startOfDay(new Date()) }]}
                   className="rdp"
                 />
@@ -293,11 +295,11 @@ export default function BookingPage() {
               onClick={() => setStep("calendar")}
               className="flex items-center gap-1 text-orange-500 font-medium text-sm mb-4 hover:text-orange-600"
             >
-              <ChevronLeft className="w-4 h-4" /> Voltar
+              <ChevronLeft className="w-4 h-4" /> {messages.common.back}
             </button>
-            <h2 className="text-xl font-bold text-gray-800 mb-1">Escolha um horário</h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-1">{messages.booking.chooseTimeTitle}</h2>
             <p className="text-gray-400 text-sm mb-5">
-              {format(selectedDate, "EEEE, dd 'de' MMMM", { locale: ptBR })}
+              {format(selectedDate, messages.common.dateDayFormat, { locale: dateLocale })}
             </p>
 
             {slotsLoading ? (
@@ -307,10 +309,10 @@ export default function BookingPage() {
             ) : slots.length === 0 ? (
               <div className="text-center py-12">
                 <Clock className="w-12 h-12 text-orange-200 mx-auto mb-3" />
-                <p className="text-gray-500 font-medium">Sem horários disponíveis</p>
-                <p className="text-gray-400 text-sm mt-1">Escolha outra data</p>
+                <p className="text-gray-500 font-medium">{messages.booking.noSlotsTitle}</p>
+                <p className="text-gray-400 text-sm mt-1">{messages.booking.noSlotsSubtitle}</p>
                 <button onClick={() => setStep("calendar")} className="mt-4 text-orange-500 font-semibold text-sm">
-                  Voltar ao calendário
+                  {messages.booking.backToCalendar}
                 </button>
               </div>
             ) : (
@@ -342,7 +344,7 @@ export default function BookingPage() {
                     <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-3 flex items-center gap-3">
                       <Clock className="w-5 h-5 text-orange-400 flex-shrink-0" />
                       <div>
-                        <p className="text-xs text-gray-400">Horário selecionado</p>
+                        <p className="text-xs text-gray-400">{messages.booking.selectedTimeLabel}</p>
                         <p className="font-bold text-orange-600">
                           {selectedSlot.startTime} — {selectedSlot.endTime}
                         </p>
@@ -358,7 +360,7 @@ export default function BookingPage() {
                       <textarea
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder={`Mensagem para ${business.name} (opcional)`}
+                        placeholder={formatMsg(messages.booking.messagePlaceholder, { name: business.name })}
                         rows={3}
                         className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white text-gray-800 placeholder-gray-300 transition resize-none text-sm"
                       />
@@ -368,7 +370,7 @@ export default function BookingPage() {
                       onClick={() => setStep("form")}
                       className="w-full bg-gradient-to-r from-orange-400 to-orange-500 text-white font-bold py-4 rounded-2xl hover:from-orange-500 hover:to-orange-600 transition shadow-lg shadow-orange-200"
                     >
-                      Continuar →
+                      {messages.booking.continueBtn}
                     </button>
                   </div>
                 )}
@@ -384,7 +386,7 @@ export default function BookingPage() {
               onClick={() => setStep("time")}
               className="flex items-center gap-1 text-orange-500 font-medium text-sm mb-4 hover:text-orange-600"
             >
-              <ChevronLeft className="w-4 h-4" /> Voltar
+              <ChevronLeft className="w-4 h-4" /> {messages.common.back}
             </button>
 
             {/* Resumo */}
@@ -395,7 +397,7 @@ export default function BookingPage() {
                 </div>
                 <div>
                   <p className="font-bold text-gray-800">
-                    {format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                    {format(selectedDate, messages.common.dateLongFormat, { locale: dateLocale })}
                   </p>
                   <p className="text-orange-600 font-semibold text-sm flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
@@ -403,15 +405,15 @@ export default function BookingPage() {
                   </p>
                   {message && (
                     <p className="text-xs text-gray-400 italic mt-1 truncate max-w-xs">
-                      "{message}"
+                      &quot;{message}&quot;
                     </p>
                   )}
                 </div>
               </div>
             </div>
 
-            <h2 className="text-xl font-bold text-gray-800 mb-1">Seus dados</h2>
-            <p className="text-gray-400 text-sm mb-5">Campos opcionais — preencha se quiser</p>
+            <h2 className="text-xl font-bold text-gray-800 mb-1">{messages.booking.yourDataTitle}</h2>
+            <p className="text-gray-400 text-sm mb-5">{messages.booking.yourDataSubtitle}</p>
 
             <div className="space-y-4">
               {/* Nome — marca d'água */}
@@ -424,7 +426,7 @@ export default function BookingPage() {
                   type="text"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  placeholder="Seu nome (opcional)"
+                  placeholder={messages.booking.namePlaceholder}
                   className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white text-gray-800 placeholder-gray-300 transition"
                 />
               </div>
@@ -439,7 +441,7 @@ export default function BookingPage() {
                   type="tel"
                   value={clientPhone}
                   onChange={(e) => setClientPhone(e.target.value)}
-                  placeholder="Seu número (opcional)"
+                  placeholder={messages.booking.phonePlaceholder}
                   className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white text-gray-800 placeholder-gray-300 transition"
                 />
               </div>
@@ -451,14 +453,14 @@ export default function BookingPage() {
               className="w-full mt-6 bg-gradient-to-r from-orange-400 to-orange-500 text-white font-bold py-4 rounded-2xl hover:from-orange-500 hover:to-orange-600 transition shadow-lg shadow-orange-200 flex items-center justify-center gap-2 disabled:opacity-70"
             >
               {submitting ? (
-                <><Loader2 className="w-5 h-5 animate-spin" /> Agendando...</>
+                <><Loader2 className="w-5 h-5 animate-spin" /> {messages.booking.bookingBtnLoading}</>
               ) : (
-                "Confirmar Agendamento ✓"
+                messages.booking.confirmBtn
               )}
             </button>
 
             <p className="text-center text-xs text-gray-400 mt-3">
-              Ao confirmar, {business.name} será notificado(a)
+              {formatMsg(messages.booking.notifyNotice, { name: business.name })}
             </p>
           </div>
         )}
@@ -469,15 +471,15 @@ export default function BookingPage() {
             <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
               <CheckCircle className="w-10 h-10 text-green-500" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">Agendado! 🎉</h2>
-            <p className="text-gray-500 mb-6">Seu agendamento foi confirmado com sucesso.</p>
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">{messages.booking.successTitle}</h2>
+            <p className="text-gray-500 mb-6">{messages.booking.successSubtitle}</p>
 
             <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-2xl p-5 border border-orange-200 text-left mb-5">
-              <h3 className="font-bold text-gray-700 mb-3">Detalhes do agendamento</h3>
+              <h3 className="font-bold text-gray-700 mb-3">{messages.booking.detailsTitle}</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2 text-gray-600">
                   <Calendar className="w-4 h-4 text-orange-400" />
-                  <span>{format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
+                  <span>{format(selectedDate, messages.common.dateLongFormat, { locale: dateLocale })}</span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-600">
                   <Clock className="w-4 h-4 text-orange-400" />
@@ -490,7 +492,7 @@ export default function BookingPage() {
                 {message && (
                   <div className="flex items-start gap-2 text-gray-600">
                     <MessageSquare className="w-4 h-4 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <span className="italic">"{message}"</span>
+                    <span className="italic">&quot;{message}&quot;</span>
                   </div>
                 )}
               </div>
@@ -499,13 +501,13 @@ export default function BookingPage() {
             {createdBookingId && (
               <div className="bg-white rounded-2xl border border-orange-200 p-4 text-left space-y-3 mb-6">
                 <p className="text-xs font-semibold text-gray-600">
-                  Quer receber se {business.name} mandar uma mensagem sobre seu horário?
+                  {formatMsg(messages.booking.pushInviteText, { name: business.name })}
                 </p>
                 <PushNotificationManager
                   endpoint={`/api/bookings/${createdBookingId}/subscribe`}
                   checkServerMatch
-                  buttonLabel="Ativar notificações para mensagens"
-                  subscribedLabel="Avisos ativados para este horário"
+                  buttonLabel={messages.booking.pushInviteBtn}
+                  subscribedLabel={messages.booking.pushInviteActive}
                 />
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link
@@ -513,7 +515,7 @@ export default function BookingPage() {
                     className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    Abrir chat do agendamento
+                    {messages.booking.openChatBtn}
                   </Link>
                   <button
                     type="button"
@@ -521,13 +523,13 @@ export default function BookingPage() {
                       const url = `${window.location.origin}/agendamento/${createdBookingId}`;
                       navigator.clipboard.writeText(url);
                       setCopiedLink(true);
-                      toast.success("Link do agendamento copiado!");
+                      toast.success(messages.booking.bookingLinkCopiedToast);
                       setTimeout(() => setCopiedLink(false), 2000);
                     }}
                     className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition"
                   >
                     {copiedLink ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-                    {copiedLink ? "Copiado!" : "Copiar link"}
+                    {copiedLink ? messages.common.copied : messages.booking.copyBookingLinkBtn}
                   </button>
                 </div>
               </div>
@@ -545,7 +547,7 @@ export default function BookingPage() {
               }}
               className="bg-gradient-to-r from-orange-400 to-orange-500 text-white font-bold px-8 py-3.5 rounded-2xl hover:from-orange-500 hover:to-orange-600 transition shadow-lg shadow-orange-200"
             >
-              Fazer outro agendamento
+              {messages.booking.anotherBookingBtn}
             </button>
           </div>
         )}
@@ -554,7 +556,7 @@ export default function BookingPage() {
       {/* Footer */}
       <div className="text-center py-6 mt-4">
         <p className="text-xs text-gray-300">
-          Powered by <span className="text-orange-400 font-semibold">Agenda</span>
+          {messages.booking.poweredBy} <span className="text-orange-400 font-semibold">{messages.common.brand}</span>
         </p>
       </div>
     </main>

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { MessageSquare, Users } from "lucide-react";
 import BookingMessagesModal, {
   type MerchantBookingItem,
 } from "@/components/BookingMessagesModal";
+import { useI18n } from "@/components/I18nProvider";
 
 interface MerchantBookingsListProps {
   initialBookings: MerchantBookingItem[];
@@ -19,6 +19,7 @@ export default function MerchantBookingsList({
   businessName,
   initialOpenBookingId = null,
 }: MerchantBookingsListProps) {
+  const { messages: t, dateLocale } = useI18n();
   const [selectedBooking, setSelectedBooking] = useState<MerchantBookingItem | null>(() => {
     if (!initialOpenBookingId) return null;
     return initialBookings.find((b) => b.id === initialOpenBookingId) ?? null;
@@ -74,7 +75,7 @@ export default function MerchantBookingsList({
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-gray-800 text-sm truncate">
-                      {booking.clientName || "Cliente anônimo"}
+                      {booking.clientName || t.common.anonymousClient}
                     </p>
                     {booking.clientPhone && (
                       <p className="text-xs text-gray-400">{booking.clientPhone}</p>
@@ -89,7 +90,9 @@ export default function MerchantBookingsList({
 
                 <div className="text-right flex-shrink-0">
                   <p className="text-sm font-semibold text-gray-700">
-                    {format(new Date(booking.date), "dd/MM/yyyy", { locale: ptBR })}
+                    {format(new Date(booking.date), t.common.dateShortFormat, {
+                      locale: dateLocale,
+                    })}
                   </p>
                   <p className="text-xs text-orange-500 font-medium">
                     {booking.timeSlot.startTime} — {booking.timeSlot.endTime}
@@ -104,10 +107,10 @@ export default function MerchantBookingsList({
                     }`}
                   >
                     {booking.status === "CONFIRMED"
-                      ? "Confirmado"
+                      ? t.common.statusConfirmed
                       : booking.status === "CANCELLED"
-                      ? "Cancelado"
-                      : "Pendente"}
+                      ? t.common.statusCancelled
+                      : t.common.statusPending}
                   </span>
                 </div>
               </div>
@@ -119,7 +122,7 @@ export default function MerchantBookingsList({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-xl transition"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
-                  Enviar mensagem
+                  {t.dashboard.sendMessageBtn}
                   {msgCount > 0 && (
                     <span className="bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
                       {msgCount}
@@ -128,7 +131,7 @@ export default function MerchantBookingsList({
                   {hasClientReply && (
                     <span
                       className="w-2 h-2 rounded-full bg-green-500"
-                      title="Nova resposta do cliente"
+                      title={t.dashboard.newClientReplyTitle}
                     />
                   )}
                 </button>

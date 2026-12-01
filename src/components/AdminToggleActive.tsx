@@ -3,6 +3,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Loader2 } from "lucide-react";
+import { useI18n } from "@/components/I18nProvider";
 
 export default function AdminToggleActive({
   businessId,
@@ -11,6 +12,7 @@ export default function AdminToggleActive({
   businessId: string;
   active: boolean;
 }) {
+  const { messages } = useI18n();
   const [isActive, setIsActive] = useState(active);
   const [loading, setLoading] = useState(false);
 
@@ -22,9 +24,11 @@ export default function AdminToggleActive({
       });
       if (res.ok) {
         setIsActive((v) => !v);
-        toast.success(isActive ? "Conta desativada" : "Conta ativada");
+        toast.success(
+          isActive ? messages.admin.accountDeactivatedToast : messages.admin.accountActivatedToast
+        );
       } else {
-        toast.error("Erro ao alterar status");
+        toast.error(messages.admin.statusChangeErrorToast);
       }
     } finally {
       setLoading(false);
@@ -42,7 +46,7 @@ export default function AdminToggleActive({
       } disabled:opacity-50`}
     >
       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-      {isActive ? "Desativar conta" : "Ativar conta"}
+      {isActive ? messages.admin.deactivateAccount : messages.admin.activateAccount}
     </button>
   );
 }

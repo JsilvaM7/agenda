@@ -6,9 +6,11 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import AgendaBrandHeader from "@/components/AgendaBrandHeader";
+import { useI18n } from "@/components/I18nProvider";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { messages } = useI18n();
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [form, setForm] = useState({ businessName: "", password: "" });
@@ -25,7 +27,7 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (form.password.length < 6) {
-      toast.error("A senha precisa ter pelo menos 6 caracteres");
+      toast.error(messages.auth.passwordMinLength);
       return;
     }
     setLoading(true);
@@ -37,9 +39,9 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Erro ao criar conta");
+        toast.error(data.error || messages.auth.createAccountError);
       } else {
-        toast.success("Conta criada!");
+        toast.success(messages.auth.accountCreated);
         router.push("/");
       }
     } finally {
@@ -100,7 +102,7 @@ export default function RegisterPage() {
                 required
                 value={form.businessName}
                 onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-                placeholder="Nome do serviço"
+                placeholder={messages.auth.serviceNamePlaceholder}
                 style={inputStyle}
                 onFocus={(e) => (e.target.style.borderColor = "#fb923c")}
                 onBlur={(e) => (e.target.style.borderColor = "#fed7aa")}
@@ -120,7 +122,7 @@ export default function RegisterPage() {
                 minLength={6}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Senha"
+                placeholder={messages.auth.passwordPlaceholder}
                 style={{ ...inputStyle, paddingRight: "3.5rem" }}
                 onFocus={(e) => (e.target.style.borderColor = "#fb923c")}
                 onBlur={(e) => (e.target.style.borderColor = "#fed7aa")}
@@ -172,17 +174,17 @@ export default function RegisterPage() {
               }}
             >
               {loading
-                ? <><Loader2 style={{ width: 20, height: 20 }} /> Criando...</>
-                : "Criar conta"}
+                ? <><Loader2 style={{ width: 20, height: 20 }} /> {messages.auth.creatingAccount}</>
+                : messages.auth.createAccount}
             </button>
           </form>
         </div>
 
         {/* Link entrar */}
         <p style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.875rem", color: "#9ca3af" }}>
-          Já tem conta?{" "}
+          {messages.auth.alreadyHaveAccount}{" "}
           <Link href="/" style={{ color: "#f97316", fontWeight: 700, textDecoration: "none" }}>
-            Entrar
+            {messages.auth.signIn}
           </Link>
         </p>
 

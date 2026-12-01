@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import {
   Bell,
   Calendar,
@@ -15,6 +14,8 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import BookingChatThread from "@/components/BookingChatThread";
+import { useI18n } from "@/components/I18nProvider";
+import { formatMsg } from "@/lib/i18n/types";
 import { buildWhatsAppUrl, type ChatMessageDTO } from "@/lib/booking-messages";
 
 export interface MerchantBookingItem {
@@ -42,12 +43,6 @@ interface BookingMessagesModalProps {
   onMessageSent?: (bookingId: string) => void;
 }
 
-const MERCHANT_SUGGESTIONS = [
-  "Olá! Seu horário está confirmado.",
-  "Estou te aguardando!",
-  "Podemos ajustar o horário?",
-];
-
 function BookingMessagesModalContent({
   booking,
   businessName,
@@ -59,6 +54,7 @@ function BookingMessagesModalContent({
   onClose: () => void;
   onMessageSent?: (bookingId: string) => void;
 }) {
+  const { messages: t, dateLocale } = useI18n();
   const [messages, setMessages] = useState<ChatMessageDTO[]>([]);
   const [hasClientPush, setHasClientPush] = useState(Boolean(booking.hasClientPush));
   const [loading, setLoading] = useState(true);
@@ -92,13 +88,16 @@ function BookingMessagesModalContent({
     };
   }, [booking.id]);
 
-  const clientDisplay = booking.clientName || "Cliente anônimo";
-  const formattedDate = format(new Date(booking.date), "dd/MM/yyyy", { locale: ptBR });
-  const defaultWaText = `Olá${
-    booking.clientName ? ` ${booking.clientName}` : ""
-  }! Aqui é de ${businessName}, sobre seu agendamento em ${formattedDate} às ${
-    booking.timeSlot.startTime
-  }.`;
+  const clientDisplay = booking.clientName || t.common.anonymousClient;
+  const formattedDate = format(new Date(booking.date), t.common.dateShortFormat, {
+    locale: dateLocale,
+  });
+  const defaultWaText = formatMsg(t.dashboard.whatsappGreeting, {
+    clientPart: booking.clientName ? ` ${booking.clientName}` : "",
+    business: businessName,
+    date: formattedDate,
+    time: booking.timeSlot.startTime,
+  });
   const whatsappUrl = buildWhatsAppUrl(
     booking.clientPhone,
     draft.trim() || defaultWaText
@@ -117,7 +116,7 @@ function BookingMessagesModalContent({
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Erro ao enviar mensagem");
+        toast.error(data.error || t.booking.messageSendError);
         return;
       }
 
@@ -126,12 +125,12 @@ function BookingMessagesModalContent({
       onMessageSent?.(booking.id);
 
       if (data.pushSent) {
-        toast.success("Mensagem enviada e notificação entregue no celular do cliente!");
+        toast.success(t.dashboard.sentWithPushToast);
       } else {
-        toast.success("Mensagem salva! O cliente pode ver pelo link do agendamento.");
+        toast.success(t.dashboard.sentSavedToast);
       }
     } catch {
-      toast.error("Erro ao enviar mensagem");
+      toast.error(t.booking.messageSendError);
     } finally {
       setSending(false);
     }
@@ -141,7 +140,7 @@ function BookingMessagesModalContent({
     const url = `${window.location.origin}/agendamento/${booking.id}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
-    toast.success("Link do chat do cliente copiado!");
+    toast.success(t.dashboard.clientLinkCopiedToast);
     setTimeout(() => setCopied(false), 2000);
   }
 
@@ -179,7 +178,7 @@ function BookingMessagesModalContent({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition flex-shrink-0"
-            aria-label="Fechar"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -190,12 +189,12 @@ function BookingMessagesModalContent({
           {hasClientPush ? (
             <span className="text-green-700 font-medium inline-flex items-center gap-1.5">
               <Bell className="w-3.5 h-3.5 text-green-600" />
-              Notificação no celular do cliente ativa
+              {t.dashboard.pushActiveClient}
             </span>
           ) : (
             <span className="text-gray-500 inline-flex items-center gap-1.5">
               <Bell className="w-3.5 h-3.5 text-orange-400" />
-              Mensagem salva no link do agendamento do cliente
+              {t.dashboard.savedOnClientLink}
             </span>
           )}
         </div>
@@ -211,8 +210,10 @@ function BookingMessagesModalContent({
             onSend={handleSend}
             sending={sending}
             loading={loading}
-            suggestions={MERCHANT_SUGGESTIONS}
-            placeholder={`Escreva uma mensagem para ${clientDisplay}...`}
+            suggestions={t.dashboard.merchantSuggestions}
+            placeholder={formatMsg(t.dashboard.writeToClientPlaceholder, {
+              name: clientDisplay,
+            })}
           />
 
           {/* Ações extras: WhatsApp + Copiar link */}
@@ -225,7 +226,7 @@ function BookingMessagesModalContent({
                 className="flex-1 min-w-[160px] flex items-center justify-center gap-1.5 bg-green-500 hover:bg-green-600 text-white font-semibold text-xs py-2.5 px-3 rounded-xl transition"
               >
                 <MessageCircle className="w-4 h-4" />
-                Enviar no WhatsApp
+                {t.dashboard.sendWhatsAppBtn}
               </a>
             )}
             <button
@@ -234,7 +235,7 @@ function BookingMessagesModalContent({
               className="flex-1 min-w-[160px] flex items-center justify-center gap-1.5 bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {copied ? "Link copiado!" : "Copiar link do cliente"}
+              {copied ? t.dashboard.clientLinkCopiedBtn : t.dashboard.copyClientLinkBtn}
             </button>
           </div>
         </div>

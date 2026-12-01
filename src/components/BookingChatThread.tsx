@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { Loader2, MessageSquare, Send } from "lucide-react";
+import { useI18n } from "@/components/I18nProvider";
 import type { ChatMessageDTO } from "@/lib/booking-messages";
 import { MAX_BOOKING_MESSAGE_LENGTH } from "@/lib/booking-messages";
 
@@ -30,8 +30,9 @@ export default function BookingChatThread({
   sending,
   loading = false,
   suggestions = [],
-  placeholder = "Escreva sua mensagem...",
+  placeholder,
 }: BookingChatThreadProps) {
+  const { messages: t, dateLocale } = useI18n();
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -49,15 +50,13 @@ export default function BookingChatThread({
         ) : messages.length === 0 ? (
           <div className="text-center py-8 text-gray-400">
             <MessageSquare className="w-8 h-8 text-orange-200 mx-auto mb-2" />
-            <p className="text-xs sm:text-sm">
-              Nenhuma mensagem ainda. Envie a primeira mensagem abaixo!
-            </p>
+            <p className="text-xs sm:text-sm">{t.chat.empty}</p>
           </div>
         ) : (
           messages.map((msg) => {
             const isOwn = msg.sender === viewer;
-            const timeLabel = format(new Date(msg.createdAt), "dd/MM HH:mm", {
-              locale: ptBR,
+            const timeLabel = format(new Date(msg.createdAt), t.common.chatTimeFormat, {
+              locale: dateLocale,
             });
             return (
               <div
@@ -65,7 +64,7 @@ export default function BookingChatThread({
                 className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}
               >
                 <span className="text-[11px] text-gray-400 px-1 mb-0.5">
-                  {isOwn ? "Você" : otherPartyLabel} • {timeLabel}
+                  {isOwn ? t.chat.you : otherPartyLabel} • {timeLabel}
                 </span>
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words shadow-xs ${
@@ -104,7 +103,7 @@ export default function BookingChatThread({
         <textarea
           value={draft}
           onChange={(e) => onDraftChange(e.target.value)}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t.chat.placeholder}
           maxLength={MAX_BOOKING_MESSAGE_LENGTH}
           rows={3}
           className="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white text-gray-800 placeholder-gray-400 text-sm resize-none"
@@ -115,9 +114,9 @@ export default function BookingChatThread({
           className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-400 to-orange-500 text-white font-semibold py-2.5 px-4 rounded-xl hover:from-orange-500 hover:to-orange-600 transition shadow-md shadow-orange-100 disabled:opacity-50 text-sm"
         >
           {sending ? (
-            <><Loader2 className="w-4 h-4 animate-spin" /> Enviando...</>
+            <><Loader2 className="w-4 h-4 animate-spin" /> {t.chat.sending}</>
           ) : (
-            <><Send className="w-4 h-4" /> Enviar mensagem</>
+            <><Send className="w-4 h-4" /> {t.chat.send}</>
           )}
         </button>
       </form>

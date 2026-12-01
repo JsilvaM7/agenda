@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Calendar, Eye, EyeOff, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useI18n } from "@/components/I18nProvider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { messages } = useI18n();
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,7 @@ export default function LoginPage() {
         redirect: false,
       });
       if (res?.error) {
-        toast.error("Nome do serviço ou senha incorretos");
+        toast.error(messages.auth.invalidLoginDetailed);
       } else {
         router.push("/dashboard");
       }
@@ -42,31 +44,31 @@ export default function LoginPage() {
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-200">
               <Calendar className="w-7 h-7 text-white" />
             </div>
-            <span className="text-2xl font-bold text-orange-600">Agenda</span>
+            <span className="text-2xl font-bold text-orange-600">{messages.common.brand}</span>
           </Link>
         </div>
 
         <div className="bg-white rounded-3xl shadow-xl shadow-orange-100 border border-orange-100 p-8 animate-slide-up">
-          <h1 className="text-2xl font-bold text-gray-800 mb-7">Entrar</h1>
+          <h1 className="text-2xl font-bold text-gray-800 mb-7">{messages.auth.signInTitle}</h1>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Nome do serviço
+                {messages.auth.serviceNameLabel}
               </label>
               <input
                 type="text"
                 required
                 value={form.identifier}
                 onChange={(e) => setForm({ ...form, identifier: e.target.value })}
-                placeholder="Barbearia do João"
+                placeholder={messages.auth.serviceNameExamplePlaceholder}
                 className="w-full px-4 py-3 rounded-xl border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400 bg-orange-50/30 text-gray-800 placeholder-gray-400 transition"
               />
             </div>
 
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Senha
+                {messages.auth.passwordLabel}
               </label>
               <div className="relative">
                 <input
@@ -74,7 +76,7 @@ export default function LoginPage() {
                   required
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="Sua senha"
+                  placeholder={messages.auth.yourPasswordPlaceholder}
                   className="w-full px-4 py-3 rounded-xl border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400 bg-orange-50/30 text-gray-800 placeholder-gray-400 transition pr-12"
                 />
                 <button
@@ -93,17 +95,17 @@ export default function LoginPage() {
               className="w-full bg-gradient-to-r from-orange-400 to-orange-500 text-white font-bold py-3.5 rounded-xl hover:from-orange-500 hover:to-orange-600 transition shadow-lg shadow-orange-200 flex items-center justify-center gap-2 disabled:opacity-70"
             >
               {loading ? (
-                <><Loader2 className="w-5 h-5 animate-spin" /> Entrando...</>
+                <><Loader2 className="w-5 h-5 animate-spin" /> {messages.auth.signingIn}</>
               ) : (
-                "Entrar"
+                messages.auth.signIn
               )}
             </button>
           </form>
 
           <p className="text-center text-sm text-gray-500 mt-6">
-            Não tem conta?{" "}
+            {messages.auth.noAccountShort}{" "}
             <Link href="/register" className="text-orange-500 font-semibold hover:text-orange-600">
-              Criar conta
+              {messages.auth.createAccount}
             </Link>
           </p>
         </div>

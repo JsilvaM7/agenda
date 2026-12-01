@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Calendar, Settings, LogOut, LayoutDashboard, ExternalLink } from "lucide-react";
+import { useI18n } from "@/components/I18nProvider";
 
 interface NavProps {
   user: { name?: string | null; email?: string | null; businessSlug?: string };
@@ -11,11 +12,12 @@ interface NavProps {
 
 export default function DashboardNav({ user }: NavProps) {
   const pathname = usePathname();
+  const { messages } = useI18n();
 
   const links = [
-    { href: "/dashboard", label: "Visão Geral", icon: <LayoutDashboard className="w-4 h-4" /> },
-    { href: "/dashboard/bookings", label: "Agendamentos", icon: <Calendar className="w-4 h-4" /> },
-    { href: "/dashboard/settings", label: "Configurações", icon: <Settings className="w-4 h-4" /> },
+    { href: "/dashboard", label: messages.dashboard.navOverview, icon: <LayoutDashboard className="w-4 h-4" /> },
+    { href: "/dashboard/bookings", label: messages.dashboard.navBookings, icon: <Calendar className="w-4 h-4" /> },
+    { href: "/dashboard/settings", label: messages.dashboard.navSettings, icon: <Settings className="w-4 h-4" /> },
   ];
 
   return (
@@ -26,7 +28,7 @@ export default function DashboardNav({ user }: NavProps) {
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
             <Calendar className="w-4 h-4 text-white" />
           </div>
-          <span className="font-bold text-orange-600 hidden sm:block">Agenda</span>
+          <span className="font-bold text-orange-600 hidden sm:block">{messages.common.brand}</span>
         </Link>
 
         {/* Links */}
@@ -53,7 +55,7 @@ export default function DashboardNav({ user }: NavProps) {
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-orange-500 hover:bg-orange-50 transition"
             >
               <ExternalLink className="w-4 h-4" />
-              <span className="hidden sm:block">Minha Página</span>
+              <span className="hidden sm:block">{messages.dashboard.navMyPage}</span>
             </Link>
           )}
         </div>
@@ -67,7 +69,7 @@ export default function DashboardNav({ user }: NavProps) {
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
             className="p-2 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 transition"
-            title="Sair"
+            title={messages.dashboard.navLogout}
           >
             <LogOut className="w-4 h-4" />
           </button>

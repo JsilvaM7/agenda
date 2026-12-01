@@ -6,13 +6,16 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
 import MerchantBookingsList from "@/components/MerchantBookingsList";
 import type { MerchantBookingItem } from "@/components/BookingMessagesModal";
+import { useI18n } from "@/components/I18nProvider";
+import { formatMsg } from "@/lib/i18n/types";
 
 function BookingsContent() {
   const searchParams = useSearchParams();
   const initialOpenBookingId = searchParams.get("booking");
+  const { messages } = useI18n();
 
   const [bookings, setBookings] = useState<MerchantBookingItem[]>([]);
-  const [businessName, setBusinessName] = useState("Sua Agenda");
+  const [businessName, setBusinessName] = useState(messages.common.brand);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -51,7 +54,7 @@ function BookingsContent() {
   const trimmedQuery = query.trim().toLowerCase();
   const filteredBookings = trimmedQuery
     ? bookings.filter((b) => {
-        const name = (b.clientName || "Cliente anônimo").toLowerCase();
+        const name = (b.clientName || messages.common.anonymousClient).toLowerCase();
         const phone = (b.clientPhone || "").toLowerCase();
         const msg = (b.message || "").toLowerCase();
         return (
@@ -70,11 +73,14 @@ function BookingsContent() {
             href="/dashboard"
             className="inline-flex items-center gap-1.5 text-sm text-orange-500 hover:text-orange-600 font-medium mb-2"
           >
-            <ArrowLeft className="w-4 h-4" /> Voltar para Visão Geral
+            <ArrowLeft className="w-4 h-4" /> {messages.dashboard.backToOverview}
           </Link>
-          <h1 className="text-2xl font-bold text-gray-800">Todos os Agendamentos</h1>
+          <h1 className="text-2xl font-bold text-gray-800">{messages.dashboard.allBookingsTitle}</h1>
           <p className="text-sm text-gray-400 mt-0.5">
-            {total} agendamento{total === 1 ? "" : "s"} no total • clique em &quot;Enviar mensagem&quot; para falar com o cliente
+            {formatMsg(messages.dashboard.allBookingsSubtitle, {
+              count: total,
+              plural: total === 1 ? "" : "s",
+            })}
           </p>
         </div>
 
@@ -84,7 +90,7 @@ function BookingsContent() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar cliente, telefone..."
+            placeholder={messages.dashboard.searchPlaceholder}
             className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-orange-200 bg-white text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-300"
           />
         </div>
@@ -99,7 +105,9 @@ function BookingsContent() {
           <div className="py-14 text-center px-4">
             <Calendar className="w-12 h-12 text-orange-200 mx-auto mb-3" />
             <p className="text-gray-500 font-medium">
-              {trimmedQuery ? "Nenhum agendamento encontrado na busca" : "Nenhum agendamento ainda"}
+              {trimmedQuery
+                ? messages.dashboard.noBookingsSearch
+                : messages.dashboard.noBookingsTitle}
             </p>
           </div>
         ) : (
@@ -119,10 +127,10 @@ function BookingsContent() {
             onClick={() => changePage(Math.max(1, page - 1))}
             className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm font-medium text-gray-600 hover:bg-orange-50 disabled:opacity-40"
           >
-            <ChevronLeft className="w-4 h-4" /> Anterior
+            <ChevronLeft className="w-4 h-4" /> {messages.dashboard.prevPage}
           </button>
           <span className="text-sm text-gray-500 font-medium">
-            Página {page} de {totalPages}
+            {formatMsg(messages.dashboard.pageOf, { page, total: totalPages })}
           </span>
           <button
             type="button"
@@ -130,7 +138,7 @@ function BookingsContent() {
             onClick={() => changePage(Math.min(totalPages, page + 1))}
             className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm font-medium text-gray-600 hover:bg-orange-50 disabled:opacity-40"
           >
-            Próxima <ChevronRight className="w-4 h-4" />
+            {messages.dashboard.nextPage} <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       )}

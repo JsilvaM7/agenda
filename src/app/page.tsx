@@ -7,9 +7,11 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import AgendaBrandHeader from "@/components/AgendaBrandHeader";
+import { useI18n } from "@/components/I18nProvider";
 
 export default function HomePage() {
   const router = useRouter();
+  const { messages } = useI18n();
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -25,7 +27,7 @@ export default function HomePage() {
         redirect: false,
       });
       if (res?.error) {
-        toast.error("Nome ou senha incorretos");
+        toast.error(messages.auth.invalidLogin);
       } else {
         router.push("/dashboard");
       }
@@ -70,7 +72,7 @@ export default function HomePage() {
               autoComplete="username"
               value={form.identifier}
               onChange={(e) => setForm({ ...form, identifier: e.target.value })}
-              placeholder="Nome do serviço"
+              placeholder={messages.auth.serviceNamePlaceholder}
               style={{
                 width: "100%",
                 padding: "1rem 1.25rem",
@@ -96,7 +98,7 @@ export default function HomePage() {
                 autoComplete="current-password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Senha"
+                placeholder={messages.auth.passwordPlaceholder}
                 style={{
                   width: "100%",
                   padding: "1rem 3.5rem 1rem 1.25rem",
@@ -161,17 +163,17 @@ export default function HomePage() {
               }}
             >
               {loading
-                ? <><Loader2 style={{ width: 20, height: 20, animation: "spin 1s linear infinite" }} /> Entrando...</>
-                : "Entrar"}
+                ? <><Loader2 style={{ width: 20, height: 20, animation: "spin 1s linear infinite" }} /> {messages.auth.signingIn}</>
+                : messages.auth.signIn}
             </button>
           </form>
         </div>
 
         {/* Criar conta */}
         <p style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.875rem", color: "#9ca3af" }}>
-          Ainda não tem conta?{" "}
+          {messages.auth.noAccountYet}{" "}
           <Link href="/register" style={{ color: "#f97316", fontWeight: 700, textDecoration: "none" }}>
-            Criar conta
+            {messages.auth.createAccount}
           </Link>
         </p>
 

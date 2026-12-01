@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import {
   ArrowLeft,
   Bell,
@@ -18,6 +17,8 @@ import toast from "react-hot-toast";
 import BookingChatThread from "@/components/BookingChatThread";
 import PushNotificationManager from "@/components/PushNotificationManager";
 import PublicAgendaHeader from "@/components/PublicAgendaHeader";
+import { useI18n } from "@/components/I18nProvider";
+import { formatMsg } from "@/lib/i18n/types";
 import type { ChatMessageDTO } from "@/lib/booking-messages";
 
 interface PublicBookingDetails {
@@ -43,6 +44,7 @@ interface PublicBookingDetails {
 
 export default function ClientBookingPage() {
   const { id } = useParams() as { id: string };
+  const { messages: t, dateLocale } = useI18n();
   const [booking, setBooking] = useState<PublicBookingDetails | null>(null);
   const [messages, setMessages] = useState<ChatMessageDTO[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,15 +110,15 @@ export default function ClientBookingPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Erro ao enviar mensagem");
+        toast.error(data.error || t.booking.messageSendError);
         return;
       }
 
       setMessages((prev) => [...prev, data.message]);
       setDraft("");
-      toast.success("Mensagem enviada!");
+      toast.success(t.booking.messageSentToast);
     } catch {
-      toast.error("Erro ao enviar mensagem");
+      toast.error(t.booking.messageSendError);
     } finally {
       setSending(false);
     }
@@ -134,8 +136,8 @@ export default function ClientBookingPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-orange-50 p-4 text-center">
         <div className="text-6xl mb-4">🔍</div>
-        <h1 className="text-2xl font-bold text-gray-700 mb-2">Agendamento não encontrado</h1>
-        <p className="text-gray-400 text-sm">Verifique o link e tente novamente.</p>
+        <h1 className="text-2xl font-bold text-gray-700 mb-2">{t.booking.bookingNotFoundTitle}</h1>
+        <p className="text-gray-400 text-sm">{t.booking.notFoundDesc}</p>
       </div>
     );
   }
@@ -144,10 +146,9 @@ export default function ClientBookingPage() {
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      {/* Header */}
       <PublicAgendaHeader
         title={booking.business.name}
-        badge={booking.business.category || "Seu Agendamento"}
+        badge={booking.business.category || t.booking.yourBookingBadge}
         description={booking.business.description}
       />
 
@@ -156,7 +157,8 @@ export default function ClientBookingPage() {
           href={`/b/${booking.business.slug}`}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-orange-500 hover:text-orange-600"
         >
-          <ArrowLeft className="w-4 h-4" /> Voltar para a agenda de {booking.business.name}
+          <ArrowLeft className="w-4 h-4" />{" "}
+          {formatMsg(t.booking.backToSchedule, { name: booking.business.name })}
         </Link>
 
         {/* Resumo do agendamento */}
@@ -165,7 +167,7 @@ export default function ClientBookingPage() {
             <div className="space-y-1.5 text-sm text-gray-700">
               <div className="flex items-center gap-2 font-bold text-gray-800">
                 <Calendar className="w-4 h-4 text-orange-400" />
-                <span>{format(bookingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
+                <span>{format(bookingDate, t.common.dateLongFormat, { locale: dateLocale })}</span>
               </div>
               <div className="flex items-center gap-2 text-orange-600 font-semibold">
                 <Clock className="w-4 h-4 text-orange-400" />
@@ -176,7 +178,7 @@ export default function ClientBookingPage() {
               {booking.clientName && (
                 <div className="flex items-center gap-2 text-gray-500 text-xs">
                   <Store className="w-3.5 h-3.5 text-orange-300" />
-                  <span>Reservado para {booking.clientName}</span>
+                  <span>{formatMsg(t.booking.reservedFor, { name: booking.clientName })}</span>
                 </div>
               )}
             </div>
@@ -190,10 +192,10 @@ export default function ClientBookingPage() {
               }`}
             >
               {booking.status === "CONFIRMED"
-                ? "Confirmado"
+                ? t.common.statusConfirmed
                 : booking.status === "CANCELLED"
-                ? "Cancelado"
-                : "Pendente"}
+                ? t.common.statusCancelled
+                : t.common.statusPending}
             </span>
           </div>
         </div>
@@ -202,16 +204,16 @@ export default function ClientBookingPage() {
         <div className="bg-white rounded-2xl border border-orange-100 shadow-sm p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-orange-400" />
-            <h2 className="font-bold text-gray-800 text-sm">Receber avisos no celular</h2>
+            <h2 className="font-bold text-gray-800 text-sm">{t.booking.receiveMobileAlertsTitle}</h2>
           </div>
           <p className="text-xs text-gray-400">
-            Ative para receber notificação no celular se {booking.business.name} enviar uma mensagem para você.
+            {formatMsg(t.booking.receiveMobileAlertsDesc, { name: booking.business.name })}
           </p>
           <PushNotificationManager
             endpoint={`/api/bookings/${booking.id}/subscribe`}
             checkServerMatch
-            buttonLabel="Ativar notificações para mensagens"
-            subscribedLabel="Avisos ativados neste aparelho"
+            buttonLabel={t.booking.pushInviteBtn}
+            subscribedLabel={t.booking.pushInviteActive}
           />
         </div>
 
@@ -220,7 +222,7 @@ export default function ClientBookingPage() {
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-orange-400" />
             <h2 className="font-bold text-gray-800 text-sm">
-              Mensagens com {booking.business.name}
+              {formatMsg(t.booking.messagesWith, { name: booking.business.name })}
             </h2>
           </div>
           <BookingChatThread
@@ -231,7 +233,7 @@ export default function ClientBookingPage() {
             onDraftChange={setDraft}
             onSend={handleSend}
             sending={sending}
-            placeholder={`Responder para ${booking.business.name}...`}
+            placeholder={formatMsg(t.booking.replyPlaceholder, { name: booking.business.name })}
           />
         </div>
       </div>

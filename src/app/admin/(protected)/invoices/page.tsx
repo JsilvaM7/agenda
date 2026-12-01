@@ -3,14 +3,23 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import AdminInvoiceActions from "@/components/AdminInvoiceActions";
 import { BOOKING_PRICE_FORMATTED, formatBRLFromCents } from "@/lib/pricing";
-import { Receipt, TrendingUp, AlertCircle, CheckCircle } from "lucide-react";
+import { Receipt, AlertCircle, CheckCircle } from "lucide-react";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { getMessages } from "@/lib/i18n/dictionaries";
+import { formatMsg, getDateFnsLocale } from "@/lib/i18n/types";
 
 export default async function AdminInvoicesPage() {
-  const session = await getServerSession(authOptions);
-  if (!session || (session.user as any).role !== "admin") redirect("/admin/login");
+  const [session, locale] = await Promise.all([
+    getServerSession(authOptions),
+    getRequestLocale(),
+  ]);
+  if (!session || (session.user as { role?: string }).role !== "admin") {
+    redirect("/admin/login");
+  }
+  const messages = getMessages(locale);
+  const dateLocale = getDateFnsLocale(locale);
 
   const invoices = await prisma.invoice.findMany({
     include: { business: { include: { user: { select: { email: true } } } } },
@@ -31,9 +40,9 @@ export default async function AdminInvoicesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-2">Faturas</h1>
+      <h1 className="text-2xl font-bold text-gray-800 mb-2">{messages.admin.invoicesTitle}</h1>
       <p className="text-gray-400 text-sm mb-8">
-        {BOOKING_PRICE_FORMATTED} por agendamento confirmado • Faturamento mensal
+        {formatMsg(messages.admin.invoicesSubtitle, { price: BOOKING_PRICE_FORMATTED })}
       </p>
 
       {/* Stats */}
@@ -43,21 +52,21 @@ export default async function AdminInvoicesPage() {
           <p className="text-2xl font-bold text-gray-800">
             {formatBRLFromCents(totalRevenueCents)}
           </p>
-          <p className="text-xs text-gray-400 mt-1">Total recebido</p>
+          <p className="text-xs text-gray-400 mt-1">{messages.admin.totalReceived}</p>
         </div>
         <div className="bg-yellow-50 rounded-2xl border border-yellow-100 p-5">
           <Receipt className="w-5 h-5 text-yellow-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
             {formatBRLFromCents(pendingCents)}
           </p>
-          <p className="text-xs text-gray-400 mt-1">A receber</p>
+          <p className="text-xs text-gray-400 mt-1">{messages.admin.toReceive}</p>
         </div>
         <div className="bg-red-50 rounded-2xl border border-red-100 p-5">
           <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
             {formatBRLFromCents(overdueCents)}
           </p>
-          <p className="text-xs text-gray-400 mt-1">Em atraso</p>
+          <p className="text-xs text-gray-400 mt-1">{messages.admin.overdueAmount}</p>
         </div>
       </div>
 
@@ -65,12 +74,12 @@ export default async function AdminInvoicesPage() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
         <div className="p-5 border-b border-gray-100">
           <h2 className="font-bold text-gray-700 flex items-center gap-2">
-            <Receipt className="w-5 h-5 text-orange-500" /> Todas as Faturas
+            <Receipt className="w-5 h-5 text-orange-500" /> {messages.admin.allInvoices}
           </h2>
         </div>
         <div className="divide-y divide-gray-50">
           {invoices.length === 0 ? (
-            <p className="text-center text-gray-400 py-10">Nenhuma fatura gerada ainda</p>
+            <p className="text-center text-gray-400 py-10">{messages.admin.noInvoices}</p>
           ) : (
             invoices.map((inv) => (
               <div key={inv.id} className="px-5 py-4 flex items-center gap-4 flex-wrap">
@@ -78,23 +87,35 @@ export default async function AdminInvoicesPage() {
                   <p className="font-semibold text-gray-800">{inv.business.name}</p>
                   <p className="text-xs text-gray-400">{inv.business.user.email}</p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {format(new Date(inv.year, inv.month - 1), "MMMM yyyy", { locale: ptBR })} •{" "}
-                    {inv.bookingCount} agendamentos • Vence em{" "}
-                    {format(new Date(inv.dueDate), "dd/MM/yyyy", { locale: ptBR })}
+                    {formatMsg(messages.admin.invoiceRowMeta, {
+                      month: format(new Date(inv.year, inv.month - 1), messages.common.monthYearFormat, {
+                        locale: dateLocale,
+                      }),
+                      count: inv.bookingCount,
+                      due: format(new Date(inv.dueDate), messages.common.dateShortFormat, {
+                        locale: dateLocale,
+                      }),
+                    })}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="font-bold text-gray-700 text-sm">
                     {formatBRLFromCents(inv.amountCents)}
                   </span>
-                  <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
-                    inv.status === "PAID"
-                      ? "bg-green-100 text-green-700"
+                  <span
+                    className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
+                      inv.status === "PAID"
+                        ? "bg-green-100 text-green-700"
+                        : inv.status === "OVERDUE"
+                        ? "bg-red-100 text-red-600"
+                        : "bg-yellow-100 text-yellow-700"
+                    }`}
+                  >
+                    {inv.status === "PAID"
+                      ? `✓ ${messages.dashboard.invoicePaid}`
                       : inv.status === "OVERDUE"
-                      ? "bg-red-100 text-red-600"
-                      : "bg-yellow-100 text-yellow-700"
-                  }`}>
-                    {inv.status === "PAID" ? "✓ Pago" : inv.status === "OVERDUE" ? "⚠ Vencida" : "⏳ Pendente"}
+                      ? `⚠ ${messages.dashboard.invoiceOverdue}`
+                      : `⏳ ${messages.dashboard.invoicePending}`}
                   </span>
                   {inv.status !== "PAID" && (
                     <AdminInvoiceActions

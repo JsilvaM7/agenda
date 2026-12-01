@@ -1,3 +1,6 @@
+import { getMessages, type Messages } from "@/lib/i18n/dictionaries";
+import { formatMsg } from "@/lib/i18n/types";
+
 export interface ChatMessageDTO {
   id: string;
   bookingId: string;
@@ -54,19 +57,22 @@ export const MAX_BOOKING_MESSAGE_LENGTH = 1000;
 
 /** Validates and normalizes an incoming chat message body. */
 export function parseMessageContent(
-  rawContent: unknown
+  rawContent: unknown,
+  messages: Messages = getMessages("pt")
 ): { ok: true; content: string } | { ok: false; error: string } {
   if (typeof rawContent !== "string") {
-    return { ok: false, error: "Mensagem inválida" };
+    return { ok: false, error: messages.chat.invalidMessage };
   }
   const content = rawContent.trim();
   if (!content) {
-    return { ok: false, error: "Escreva uma mensagem antes de enviar" };
+    return { ok: false, error: messages.chat.emptyMessageError };
   }
   if (content.length > MAX_BOOKING_MESSAGE_LENGTH) {
     return {
       ok: false,
-      error: `A mensagem pode ter no máximo ${MAX_BOOKING_MESSAGE_LENGTH} caracteres`,
+      error: formatMsg(messages.chat.maxLengthError, {
+        max: MAX_BOOKING_MESSAGE_LENGTH,
+      }),
     };
   }
   return { ok: true, content };

@@ -1,4 +1,7 @@
+"use client";
+
 import React, { useId } from "react";
+import { useI18n } from "@/components/I18nProvider";
 
 interface MonstersDoorSymbolProps {
   size?: number;
@@ -13,6 +16,7 @@ export default function MonstersDoorSymbol({
   size = 76,
   className = "",
 }: MonstersDoorSymbolProps) {
+  const { messages } = useI18n();
   const uid = useId();
   const shadowId = `doorShadow-${uid}`;
   const frameId = `metalFrame-${uid}`;
@@ -28,7 +32,7 @@ export default function MonstersDoorSymbol({
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label="Porta do Monstros S.A."
+      aria-label={messages.common.doorAria}
     >
       <defs>
         <filter id={shadowId} x="-15%" y="-10%" width="130%" height="130%">

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { dispatchPushWithCleanup } from "@/lib/push-notifications";
 import { buildBookingMessageThread, parseMessageContent } from "@/lib/booking-messages";
+import { parseAcceptLanguage } from "@/lib/i18n/types";
+import { getMessages } from "@/lib/i18n/dictionaries";
 
 // GET /api/bookings/[id]/messages
 export async function GET(
@@ -38,6 +40,7 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const messages = getMessages(parseAcceptLanguage(req.headers.get("accept-language")));
   try {
     const { id } = await context.params;
     const booking = await prisma.booking.findUnique({
@@ -49,11 +52,11 @@ export async function POST(
     });
 
     if (!booking) {
-      return NextResponse.json({ error: "Agendamento não encontrado" }, { status: 404 });
+      return NextResponse.json({ error: messages.common.notFound }, { status: 404 });
     }
 
     const body = await req.json();
-    const parsed = parseMessageContent(body?.content);
+    const parsed = parseMessageContent(body?.content, messages);
     if (!parsed.ok) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
