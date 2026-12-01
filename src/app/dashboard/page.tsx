@@ -21,9 +21,9 @@ import PushNotificationManager from "@/components/PushNotificationManager";
 import MerchantBookingsList from "@/components/MerchantBookingsList";
 import type { MerchantBookingItem } from "@/components/BookingMessagesModal";
 import {
-  BOOKING_PRICE_FORMATTED,
   calculateBookingsAmountCents,
-  formatBRLFromCents,
+  formatCurrencyForLocale,
+  getUnitBookingPriceFormatted,
 } from "@/lib/pricing";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/dictionaries";
@@ -148,6 +148,7 @@ export default async function DashboardPage() {
   ];
 
   const firstName = session!.user!.name?.split(" ")[0] || business.name;
+  const unitPriceFormatted = getUnitBookingPriceFormatted(locale);
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -172,7 +173,12 @@ export default async function DashboardPage() {
             <p className="font-bold text-orange-700">{messages.dashboard.overdueTitle}</p>
             <p className="text-orange-600 text-sm mt-1">
               {formatMsg(messages.dashboard.overdueDetail, {
-                amount: formatBRLFromCents(overdueInvoice.amountCents),
+                amount: formatCurrencyForLocale(
+                  locale === "pt"
+                    ? overdueInvoice.amountCents
+                    : calculateBookingsAmountCents(overdueInvoice.bookingCount, locale),
+                  locale
+                ),
                 count: overdueInvoice.bookingCount,
                 month: format(
                   new Date(overdueInvoice.year, overdueInvoice.month - 1),
@@ -194,7 +200,7 @@ export default async function DashboardPage() {
           <div>
             <p className="text-white font-bold">{messages.dashboard.billingTitle}</p>
             <p className="text-orange-100 text-xs">
-              {formatMsg(messages.dashboard.billingSubtitle, { price: BOOKING_PRICE_FORMATTED })}
+              {formatMsg(messages.dashboard.billingSubtitle, { price: unitPriceFormatted })}
             </p>
           </div>
         </div>
@@ -211,7 +217,10 @@ export default async function DashboardPage() {
               <div className="mt-3 pt-3 border-t border-orange-100">
                 <p className="text-xs text-gray-400">{messages.dashboard.estimatedValue}</p>
                 <p className="text-xl font-bold text-orange-500">
-                  {formatBRLFromCents(calculateBookingsAmountCents(thisMonthBookings))}
+                  {formatCurrencyForLocale(
+                    calculateBookingsAmountCents(thisMonthBookings, locale),
+                    locale
+                  )}
                 </p>
               </div>
             </div>
@@ -265,7 +274,7 @@ export default async function DashboardPage() {
               <ul className="space-y-2 text-xs text-gray-500">
                 <li className="flex items-start gap-2">
                   <span className="text-orange-400 font-bold flex-shrink-0">
-                    {BOOKING_PRICE_FORMATTED}
+                    {unitPriceFormatted}
                   </span>
                   {messages.dashboard.rulePerBooking}
                 </li>
@@ -315,7 +324,12 @@ export default async function DashboardPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-gray-700">
-                        {formatBRLFromCents(inv.amountCents)}
+                        {formatCurrencyForLocale(
+                          locale === "pt"
+                            ? inv.amountCents
+                            : calculateBookingsAmountCents(inv.bookingCount, locale),
+                          locale
+                        )}
                       </span>
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full font-semibold ${

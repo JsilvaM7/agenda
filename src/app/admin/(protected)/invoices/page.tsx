@@ -4,7 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { format } from "date-fns";
 import AdminInvoiceActions from "@/components/AdminInvoiceActions";
-import { BOOKING_PRICE_FORMATTED, formatBRLFromCents } from "@/lib/pricing";
+import {
+  calculateBookingsAmountCents,
+  formatCurrencyForLocale,
+  getUnitBookingPriceFormatted,
+} from "@/lib/pricing";
 import { Receipt, AlertCircle, CheckCircle } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/dictionaries";
@@ -26,23 +30,30 @@ export default async function AdminInvoicesPage() {
     orderBy: [{ status: "asc" }, { createdAt: "desc" }],
   });
 
+  const getDisplayCents = (inv: { bookingCount: number; amountCents: number }) =>
+    locale === "pt"
+      ? inv.amountCents
+      : calculateBookingsAmountCents(inv.bookingCount, locale);
+
   const totalRevenueCents = invoices
     .filter((i) => i.status === "PAID")
-    .reduce((sum, i) => sum + i.amountCents, 0);
+    .reduce((sum, i) => sum + getDisplayCents(i), 0);
 
   const pendingCents = invoices
     .filter((i) => i.status === "PENDING")
-    .reduce((sum, i) => sum + i.amountCents, 0);
+    .reduce((sum, i) => sum + getDisplayCents(i), 0);
 
   const overdueCents = invoices
     .filter((i) => i.status === "OVERDUE")
-    .reduce((sum, i) => sum + i.amountCents, 0);
+    .reduce((sum, i) => sum + getDisplayCents(i), 0);
 
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-800 mb-2">{messages.admin.invoicesTitle}</h1>
       <p className="text-gray-400 text-sm mb-8">
-        {formatMsg(messages.admin.invoicesSubtitle, { price: BOOKING_PRICE_FORMATTED })}
+        {formatMsg(messages.admin.invoicesSubtitle, {
+          price: getUnitBookingPriceFormatted(locale),
+        })}
       </p>
 
       {/* Stats */}
@@ -50,21 +61,21 @@ export default async function AdminInvoicesPage() {
         <div className="bg-green-50 rounded-2xl border border-green-100 p-5">
           <CheckCircle className="w-5 h-5 text-green-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
-            {formatBRLFromCents(totalRevenueCents)}
+            {formatCurrencyForLocale(totalRevenueCents, locale)}
           </p>
           <p className="text-xs text-gray-400 mt-1">{messages.admin.totalReceived}</p>
         </div>
         <div className="bg-yellow-50 rounded-2xl border border-yellow-100 p-5">
           <Receipt className="w-5 h-5 text-yellow-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
-            {formatBRLFromCents(pendingCents)}
+            {formatCurrencyForLocale(pendingCents, locale)}
           </p>
           <p className="text-xs text-gray-400 mt-1">{messages.admin.toReceive}</p>
         </div>
         <div className="bg-red-50 rounded-2xl border border-red-100 p-5">
           <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
           <p className="text-2xl font-bold text-gray-800">
-            {formatBRLFromCents(overdueCents)}
+            {formatCurrencyForLocale(overdueCents, locale)}
           </p>
           <p className="text-xs text-gray-400 mt-1">{messages.admin.overdueAmount}</p>
         </div>
@@ -100,7 +111,7 @@ export default async function AdminInvoicesPage() {
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="font-bold text-gray-700 text-sm">
-                    {formatBRLFromCents(inv.amountCents)}
+                    {formatCurrencyForLocale(getDisplayCents(inv), locale)}
                   </span>
                   <span
                     className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
