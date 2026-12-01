@@ -13,6 +13,7 @@ import {
 import toast from "react-hot-toast";
 import "react-day-picker/dist/style.css";
 import PushNotificationManager from "@/components/PushNotificationManager";
+import PublicAgendaHeader from "@/components/PublicAgendaHeader";
 
 interface Business {
   id: string;
@@ -195,18 +196,11 @@ export default function BookingPage() {
     <main className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
 
       {/* ── Header ── */}
-      <header className="bg-gradient-to-r from-orange-400 to-orange-500 text-white px-4 py-6 shadow-lg">
-        <div className="max-w-lg mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 bg-white/20 text-white/90 text-xs font-semibold px-3 py-1 rounded-full mb-3">
-            <Calendar className="w-3.5 h-3.5" />
-            {business.category || "Agendamento Online"}
-          </div>
-          <h1 className="text-2xl font-bold">{business.name}</h1>
-          {business.description && (
-            <p className="text-orange-100 text-sm mt-1">{business.description}</p>
-          )}
-        </div>
-      </header>
+      <PublicAgendaHeader
+        title={business.name}
+        badge={business.category || "Agendamento Online"}
+        description={business.description}
+      />
 
       {/* ── Conteúdo ── */}
       <div className="max-w-lg mx-auto px-4 py-6">

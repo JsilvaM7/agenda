@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Calendar, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+import AgendaBrandHeader from "@/components/AgendaBrandHeader";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -72,29 +73,13 @@ export default function RegisterPage() {
         alignItems: "center",
         justifyContent: "center",
         background: "linear-gradient(135deg, #fff7ed 0%, #ffffff 50%, #ffedd5 100%)",
-        padding: "1rem",
+        padding: "1.5rem 1rem",
+        overflowY: "auto",
       }}
     >
-      <div style={{ width: "100%", maxWidth: "360px" }}>
+      <div style={{ width: "100%", maxWidth: "360px", marginTop: "-1.5rem" }}>
 
-        {/* Logo */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "2.5rem" }}>
-          <div
-            style={{
-              width: 64, height: 64,
-              borderRadius: 20,
-              background: "linear-gradient(135deg, #fb923c, #ea580c)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              boxShadow: "0 20px 40px rgba(251,146,60,0.35)",
-              marginBottom: "1rem",
-            }}
-          >
-            <Calendar style={{ width: 36, height: 36, color: "white" }} />
-          </div>
-          <h1 style={{ fontSize: "2.5rem", fontWeight: 800, color: "#f97316", letterSpacing: "-1px", margin: 0 }}>
-            Agenda
-          </h1>
-        </div>
+        <AgendaBrandHeader />
 
         {/* Card */}
         <div

@@ -17,6 +17,7 @@ import {
 import toast from "react-hot-toast";
 import BookingChatThread from "@/components/BookingChatThread";
 import PushNotificationManager from "@/components/PushNotificationManager";
+import PublicAgendaHeader from "@/components/PublicAgendaHeader";
 import type { ChatMessageDTO } from "@/lib/booking-messages";
 
 interface PublicBookingDetails {
@@ -144,18 +145,11 @@ export default function ClientBookingPage() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
       {/* Header */}
-      <header className="bg-gradient-to-r from-orange-400 to-orange-500 text-white px-4 py-6 shadow-lg">
-        <div className="max-w-lg mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 bg-white/20 text-white/90 text-xs font-semibold px-3 py-1 rounded-full mb-3">
-            <Calendar className="w-3.5 h-3.5" />
-            {booking.business.category || "Seu Agendamento"}
-          </div>
-          <h1 className="text-2xl font-bold">{booking.business.name}</h1>
-          {booking.business.description && (
-            <p className="text-orange-100 text-sm mt-1">{booking.business.description}</p>
-          )}
-        </div>
-      </header>
+      <PublicAgendaHeader
+        title={booking.business.name}
+        badge={booking.business.category || "Seu Agendamento"}
+        description={booking.business.description}
+      />
 
       <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
         <Link
