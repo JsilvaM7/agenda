@@ -1,17 +1,23 @@
-import { enUS, fr, ptBR } from "date-fns/locale";
-import { enUS as dayPickerEn, fr as dayPickerFr, ptBR as dayPickerPt } from "react-day-picker/locale";
+import { enUS, es, fr, ptBR } from "date-fns/locale";
+import {
+  enUS as dayPickerEn,
+  es as dayPickerEs,
+  fr as dayPickerFr,
+  ptBR as dayPickerPt,
+} from "react-day-picker/locale";
 
-export type AppLocale = "pt" | "en" | "fr";
+export type AppLocale = "pt" | "en" | "fr" | "es";
 
 function matchLocaleTag(tag: string): AppLocale | null {
   const normalized = tag.trim().toLowerCase();
   if (normalized.startsWith("en")) return "en";
   if (normalized.startsWith("fr")) return "fr";
+  if (normalized.startsWith("es")) return "es";
   if (normalized.startsWith("pt")) return "pt";
   return null;
 }
 
-/** Parses an HTTP Accept-Language header and selects PT, EN, or FR (defaults to PT). */
+/** Parses an HTTP Accept-Language header and selects PT, EN, FR, or ES (defaults to PT). */
 export function parseAcceptLanguage(headerValue: string | null | undefined): AppLocale {
   if (!headerValue) return "pt";
 
@@ -56,6 +62,7 @@ export function detectBrowserLocale(): AppLocale {
 export function getHtmlLang(locale: AppLocale): string {
   if (locale === "en") return "en";
   if (locale === "fr") return "fr";
+  if (locale === "es") return "es";
   return "pt-BR";
 }
 
@@ -63,6 +70,7 @@ export function getHtmlLang(locale: AppLocale): string {
 export function getDateFnsLocale(locale: AppLocale) {
   if (locale === "en") return enUS;
   if (locale === "fr") return fr;
+  if (locale === "es") return es;
   return ptBR;
 }
 
@@ -70,6 +78,7 @@ export function getDateFnsLocale(locale: AppLocale) {
 export function getDayPickerLocale(locale: AppLocale) {
   if (locale === "en") return dayPickerEn;
   if (locale === "fr") return dayPickerFr;
+  if (locale === "es") return dayPickerEs;
   return dayPickerPt;
 }
 

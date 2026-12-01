@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: messages.meta.title,
     description: messages.meta.description,
-    keywords: ["agendamento", "agenda online", "booking", "rendez-vous"],
+    keywords: ["agendamento", "agenda online", "booking", "rendez-vous", "citas"],
     manifest: "/manifest.json",
   };
 }
