@@ -4,11 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { format } from "date-fns";
 import AdminInvoiceActions from "@/components/AdminInvoiceActions";
-import {
-  calculateBookingsAmountCents,
-  formatCurrencyForLocale,
-  getUnitBookingPriceFormatted,
-} from "@/lib/pricing";
+import { formatCurrencyForLocale } from "@/lib/pricing";
 import { Receipt, AlertCircle, CheckCircle } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/dictionaries";
@@ -30,31 +26,22 @@ export default async function AdminInvoicesPage() {
     orderBy: [{ status: "asc" }, { createdAt: "desc" }],
   });
 
-  const getDisplayCents = (inv: { bookingCount: number; amountCents: number }) =>
-    locale === "pt"
-      ? inv.amountCents
-      : calculateBookingsAmountCents(inv.bookingCount, locale);
-
   const totalRevenueCents = invoices
     .filter((i) => i.status === "PAID")
-    .reduce((sum, i) => sum + getDisplayCents(i), 0);
+    .reduce((sum, i) => sum + i.amountCents, 0);
 
   const pendingCents = invoices
     .filter((i) => i.status === "PENDING")
-    .reduce((sum, i) => sum + getDisplayCents(i), 0);
+    .reduce((sum, i) => sum + i.amountCents, 0);
 
   const overdueCents = invoices
     .filter((i) => i.status === "OVERDUE")
-    .reduce((sum, i) => sum + getDisplayCents(i), 0);
+    .reduce((sum, i) => sum + i.amountCents, 0);
 
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-800 mb-2">{messages.admin.invoicesTitle}</h1>
-      <p className="text-gray-400 text-sm mb-8">
-        {formatMsg(messages.admin.invoicesSubtitle, {
-          price: getUnitBookingPriceFormatted(locale),
-        })}
-      </p>
+      <p className="text-gray-400 text-sm mb-8">{messages.admin.invoicesSubtitle}</p>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-8">
@@ -111,7 +98,7 @@ export default async function AdminInvoicesPage() {
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="font-bold text-gray-700 text-sm">
-                    {formatCurrencyForLocale(getDisplayCents(inv), locale)}
+                    {formatCurrencyForLocale(inv.amountCents, locale)}
                   </span>
                   <span
                     className={`text-xs px-2.5 py-1 rounded-full font-semibold ${

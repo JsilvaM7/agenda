@@ -3,7 +3,7 @@ import type { AppLocale } from "./types";
 const pt = {
   meta: {
     title: "Agenda — Agendamentos Online",
-    description: "Sistema de agendamento online para pequenas empresas. Fácil, rápido e prático.",
+    description: "Sistema de agendamento online gratuito para pequenas empresas. Fácil, rápido e prático.",
   },
   common: {
     brand: "Agenda",
@@ -142,10 +142,11 @@ const pt = {
     navSettings: "Configurações",
     navMyPage: "Minha Página",
     navLogout: "Sair",
-    suspendedTitle: "⛔ Conta pausada por inadimplência",
+    freePlanBadge: "✨ Plano 100% Gratuito • Agendamentos ilimitados",
+    suspendedTitle: "⛔ Conta pausada",
     suspendedLine1:
-      "Sua conta está suspensa. Sua página de agendamento está offline e clientes não conseguem agendar.",
-    suspendedLine2: "Para reativar, pague a fatura pendente e entre em contato via suporte@agenda-e-dolphin.com.",
+      "Sua conta está pausada. Sua página de agendamento está offline e clientes não conseguem agendar.",
+    suspendedLine2: "Para reativar, entre em contato via suporte@agenda-e-dolphin.com.",
     overdueTitle: "⚠️ Fatura em atraso!",
     overdueDetail: "Você tem uma fatura de {amount} ({count} agendamentos em {month}) vencida.",
     overdueWarning: "Se não paga em breve, sua conta será pausada automaticamente.",
@@ -249,7 +250,7 @@ const pt = {
     viewPublicPage: "Ver página pública",
     details: "Detalhes",
     invoicesTitle: "Faturas",
-    invoicesSubtitle: "{price} por agendamento confirmado • Faturamento mensal",
+    invoicesSubtitle: "Plano 100% gratuito • Nenhuma cobrança por agendamento",
     totalReceived: "Total recebido",
     toReceive: "A receber",
     overdueAmount: "Em atraso",
@@ -280,7 +281,7 @@ export type Messages = typeof pt;
 const en: Messages = {
   meta: {
     title: "Agenda — Online Scheduling",
-    description: "Online booking system for small businesses. Easy, fast, and practical.",
+    description: "Free online booking system for small businesses. Easy, fast, and practical.",
   },
   common: {
     brand: "Agenda",
@@ -419,10 +420,11 @@ const en: Messages = {
     navSettings: "Settings",
     navMyPage: "My Page",
     navLogout: "Sign out",
-    suspendedTitle: "⛔ Account paused due to unpaid invoice",
+    freePlanBadge: "✨ 100% Free Plan • Unlimited bookings",
+    suspendedTitle: "⛔ Account paused",
     suspendedLine1:
-      "Your account is suspended. Your booking page is offline and clients cannot book.",
-    suspendedLine2: "To reactivate, pay the pending invoice and contact suporte@agenda-e-dolphin.com.",
+      "Your account is paused. Your booking page is offline and clients cannot book.",
+    suspendedLine2: "To reactivate, please contact suporte@agenda-e-dolphin.com.",
     overdueTitle: "⚠️ Overdue invoice!",
     overdueDetail: "You have an overdue invoice of {amount} ({count} bookings in {month}).",
     overdueWarning: "If not paid soon, your account will be paused automatically.",
@@ -526,7 +528,7 @@ const en: Messages = {
     viewPublicPage: "View public page",
     details: "Details",
     invoicesTitle: "Invoices",
-    invoicesSubtitle: "{price} per confirmed booking • Monthly billing",
+    invoicesSubtitle: "100% free plan • No charge per booking",
     totalReceived: "Total received",
     toReceive: "Receivable",
     overdueAmount: "Overdue",
@@ -555,7 +557,7 @@ const en: Messages = {
 const fr: Messages = {
   meta: {
     title: "Agenda — Réservations en ligne",
-    description: "Système de prise de rendez-vous en ligne pour petites entreprises. Simple, rapide et pratique.",
+    description: "Système de prise de rendez-vous en ligne gratuit pour petites entreprises. Simple, rapide et pratique.",
   },
   common: {
     brand: "Agenda",
@@ -694,10 +696,11 @@ const fr: Messages = {
     navSettings: "Paramètres",
     navMyPage: "Ma page",
     navLogout: "Déconnexion",
-    suspendedTitle: "⛔ Compte suspendu pour impayé",
+    freePlanBadge: "✨ Offre 100 % Gratuite • Rendez-vous illimités",
+    suspendedTitle: "⛔ Compte suspendu",
     suspendedLine1:
       "Votre compte est suspendu. Votre page de réservation est hors ligne et les clients ne peuvent plus réserver.",
-    suspendedLine2: "Pour réactiver, réglez la facture en attente et contactez suporte@agenda-e-dolphin.com.",
+    suspendedLine2: "Pour réactiver, contactez suporte@agenda-e-dolphin.com.",
     overdueTitle: "⚠️ Facture en retard !",
     overdueDetail: "Vous avez une facture impayée de {amount} ({count} rendez-vous en {month}).",
     overdueWarning: "Sans règlement rapide, votre compte sera suspendu automatiquement.",
@@ -801,7 +804,7 @@ const fr: Messages = {
     viewPublicPage: "Voir la page publique",
     details: "Détails",
     invoicesTitle: "Factures",
-    invoicesSubtitle: "{price} par rendez-vous confirmé • Facturation mensuelle",
+    invoicesSubtitle: "Offre 100 % gratuite • Aucun frais par rendez-vous",
     totalReceived: "Total reçu",
     toReceive: "À recevoir",
     overdueAmount: "En retard",
@@ -830,7 +833,7 @@ const fr: Messages = {
 const es: Messages = {
   meta: {
     title: "Agenda — Reservas en línea",
-    description: "Sistema de reservas en línea para pequeños negocios. Fácil, rápido y práctico.",
+    description: "Sistema de reservas en línea gratuito para pequeños negocios. Fácil, rápido y práctico.",
   },
   common: {
     brand: "Agenda",
@@ -969,10 +972,11 @@ const es: Messages = {
     navSettings: "Configuración",
     navMyPage: "Mi página",
     navLogout: "Salir",
-    suspendedTitle: "⛔ Cuenta pausada por falta de pago",
+    freePlanBadge: "✨ Plan 100% Gratis • Citas ilimitadas",
+    suspendedTitle: "⛔ Cuenta pausada",
     suspendedLine1:
-      "Tu cuenta está suspendida. Tu página de reservas está desconectada y los clientes no pueden reservar.",
-    suspendedLine2: "Para reactivarla, paga la factura pendiente y escribe a suporte@agenda-e-dolphin.com.",
+      "Tu cuenta está pausada. Tu página de reservas está desconectada y los clientes no pueden reservar.",
+    suspendedLine2: "Para reactivarla, escribe a suporte@agenda-e-dolphin.com.",
     overdueTitle: "⚠️ ¡Factura vencida!",
     overdueDetail: "Tienes una factura vencida de {amount} ({count} citas en {month}).",
     overdueWarning: "Si no se paga pronto, tu cuenta será pausada automáticamente.",
@@ -1076,7 +1080,7 @@ const es: Messages = {
     viewPublicPage: "Ver página pública",
     details: "Detalles",
     invoicesTitle: "Facturas",
-    invoicesSubtitle: "{price} por cita confirmada • Facturación mensual",
+    invoicesSubtitle: "Plan 100% gratis • Sin cobro por cita",
     totalReceived: "Total recibido",
     toReceive: "Por cobrar",
     overdueAmount: "En mora",
@@ -1105,7 +1109,7 @@ const es: Messages = {
 const it: Messages = {
   meta: {
     title: "Agenda — Prenotazioni Online",
-    description: "Sistema di prenotazione online per piccole imprese. Facile, veloce e pratico.",
+    description: "Sistema di prenotazione online gratuito per piccole imprese. Facile, veloce e pratico.",
   },
   common: {
     brand: "Agenda",
@@ -1244,10 +1248,11 @@ const it: Messages = {
     navSettings: "Impostazioni",
     navMyPage: "La mia pagina",
     navLogout: "Esci",
-    suspendedTitle: "⛔ Account sospeso per mancato pagamento",
+    freePlanBadge: "✨ Piano 100% Gratuito • Prenotazioni illimitate",
+    suspendedTitle: "⛔ Account sospeso",
     suspendedLine1:
       "Il tuo account è sospeso. La tua pagina di prenotazione è offline e i clienti non possono prenotare.",
-    suspendedLine2: "Per riattivare, paga la fattura in sospeso e scrivi a suporte@agenda-e-dolphin.com.",
+    suspendedLine2: "Per riattivare, scrivi a suporte@agenda-e-dolphin.com.",
     overdueTitle: "⚠️ Fattura scaduta!",
     overdueDetail: "Hai una fattura scaduta di {amount} ({count} prenotazioni a {month}).",
     overdueWarning: "Se non pagata presto, il tuo account verrà sospeso automaticamente.",
@@ -1351,7 +1356,7 @@ const it: Messages = {
     viewPublicPage: "Vedi pagina pubblica",
     details: "Dettagli",
     invoicesTitle: "Fatture",
-    invoicesSubtitle: "{price} per prenotazione confermata • Fatturazione mensile",
+    invoicesSubtitle: "Piano 100% gratuito • Nessun costo per prenotazione",
     totalReceived: "Totale incassato",
     toReceive: "Da incassare",
     overdueAmount: "Scaduto",

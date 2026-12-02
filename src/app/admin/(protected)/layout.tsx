@@ -34,9 +34,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Link href="/admin/bookings" className="text-gray-300 hover:text-white text-sm flex items-center gap-1.5">
             <Calendar className="w-4 h-4" /> {messages.admin.navBookings}
           </Link>
-          <Link href="/admin/invoices" className="text-gray-300 hover:text-white text-sm flex items-center gap-1.5">
-            💳 {messages.admin.navInvoices}
-          </Link>
           <Link href="/api/auth/signout?callbackUrl=/" className="text-gray-400 hover:text-red-400 text-sm flex items-center gap-1">
             <LogOut className="w-4 h-4" />
           </Link>

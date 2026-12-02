@@ -6,30 +6,38 @@ export interface LocalePricingConfig {
   unitFormatted: string;
 }
 
-const LOCALE_PRICING: Record<AppLocale, LocalePricingConfig> = {
-  pt: { currency: "BRL", unitCents: 20, unitFormatted: "R$ 0,20" },
-  en: { currency: "USD", unitCents: 15, unitFormatted: "$0.15" },
-  fr: { currency: "EUR", unitCents: 15, unitFormatted: "0,15 €" },
-  es: { currency: "EUR", unitCents: 15, unitFormatted: "€0,15" },
-  it: { currency: "EUR", unitCents: 15, unitFormatted: "€0,15" },
+const FREE_LABELS: Record<AppLocale, string> = {
+  pt: "Grátis",
+  en: "Free",
+  fr: "Gratuit",
+  es: "Gratis",
+  it: "Gratuito",
 };
 
-/** Default BRL booking price in cents for backend invoice storage. */
-export const BOOKING_PRICE_CENTS = LOCALE_PRICING.pt.unitCents;
+const LOCALE_PRICING: Record<AppLocale, LocalePricingConfig> = {
+  pt: { currency: "BRL", unitCents: 0, unitFormatted: FREE_LABELS.pt },
+  en: { currency: "USD", unitCents: 0, unitFormatted: FREE_LABELS.en },
+  fr: { currency: "EUR", unitCents: 0, unitFormatted: FREE_LABELS.fr },
+  es: { currency: "EUR", unitCents: 0, unitFormatted: FREE_LABELS.es },
+  it: { currency: "EUR", unitCents: 0, unitFormatted: FREE_LABELS.it },
+};
 
-export const BOOKING_PRICE_FORMATTED = LOCALE_PRICING.pt.unitFormatted;
+/** Booking price in cents (app is 100% free). */
+export const BOOKING_PRICE_CENTS = 0;
 
-/** Returns pricing configuration (currency, unit cents, formatted label) for a locale. */
+export const BOOKING_PRICE_FORMATTED = FREE_LABELS.pt;
+
+/** Returns pricing configuration (free across all locales). */
 export function getPricingForLocale(locale: AppLocale): LocalePricingConfig {
   return LOCALE_PRICING[locale] ?? LOCALE_PRICING.pt;
 }
 
-/** Returns the localized formatted unit price per confirmed booking. */
+/** Returns the localized formatted unit label per confirmed booking ("Grátis" / "Free" / etc.). */
 export function getUnitBookingPriceFormatted(locale: AppLocale): string {
   return getPricingForLocale(locale).unitFormatted;
 }
 
-/** Calculates the total billing amount in cents for a number of bookings in the given locale. */
+/** Calculates the total billing amount in cents (always 0 since the app is free). */
 export function calculateBookingsAmountCents(
   bookingCount: number,
   locale: AppLocale = "pt"
@@ -37,7 +45,7 @@ export function calculateBookingsAmountCents(
   return bookingCount * getPricingForLocale(locale).unitCents;
 }
 
-/** Formats an integer amount in cents in BRL ("R$ 0,20"). */
+/** Formats an integer amount in cents in BRL. */
 export function formatBRLFromCents(cents: number): string {
   return formatCurrencyForLocale(cents, "pt");
 }

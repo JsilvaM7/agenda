@@ -54,11 +54,10 @@ ADMIN_PASSWORD="admin123"
 
 ---
 
-## 💰 Cobrança
+## ✨ Plano Gratuito
 
-- R$ 0,20 por agendamento confirmado
-- Fatura gerada automaticamente no final do mês
-- Conta suspensa em caso de inadimplência
+- 100% gratuito, sem cobrança por agendamento
+- Agendamentos ilimitados e envio de mensagens entre comerciante e cliente
 
 ---
 

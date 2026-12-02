@@ -8,26 +8,18 @@ import {
   Users,
   ExternalLink,
   TrendingUp,
-  AlertCircle,
-  CheckCircle,
   XCircle,
-  Info,
   Bell,
 } from "lucide-react";
 import Link from "next/link";
-import { format, startOfMonth, endOfMonth } from "date-fns";
+import { startOfMonth, endOfMonth } from "date-fns";
 import CopyLinkButton from "@/components/CopyLinkButton";
 import PushNotificationManager from "@/components/PushNotificationManager";
 import MerchantBookingsList from "@/components/MerchantBookingsList";
 import type { MerchantBookingItem } from "@/components/BookingMessagesModal";
-import {
-  calculateBookingsAmountCents,
-  formatCurrencyForLocale,
-  getUnitBookingPriceFormatted,
-} from "@/lib/pricing";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/dictionaries";
-import { formatMsg, getDateFnsLocale } from "@/lib/i18n/types";
+import { formatMsg } from "@/lib/i18n/types";
 
 export default async function DashboardPage() {
   const [session, locale] = await Promise.all([
@@ -35,7 +27,6 @@ export default async function DashboardPage() {
     getRequestLocale(),
   ]);
   const messages = getMessages(locale);
-  const dateLocale = getDateFnsLocale(locale);
   const userId = (session!.user as { id: string }).id;
 
   const business = await prisma.business.findUnique({
@@ -53,10 +44,6 @@ export default async function DashboardPage() {
         },
         orderBy: { date: "desc" },
         take: 10,
-      },
-      invoices: {
-        orderBy: { createdAt: "desc" },
-        take: 6,
       },
     },
   });
@@ -78,14 +65,6 @@ export default async function DashboardPage() {
   const totalBookings = await prisma.booking.count({
     where: { businessId: business.id },
   });
-
-  const currentInvoice = business.invoices.find(
-    (inv) => inv.month === now.getMonth() + 1 && inv.year === now.getFullYear()
-  );
-
-  const overdueInvoice = business.invoices.find(
-    (inv) => inv.status === "OVERDUE"
-  );
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -148,12 +127,11 @@ export default async function DashboardPage() {
   ];
 
   const firstName = session!.user!.name?.split(" ")[0] || business.name;
-  const unitPriceFormatted = getUnitBookingPriceFormatted(locale);
 
   return (
     <div className="animate-fade-in space-y-6">
 
-      {/* ====================== BANNER CONTA SUSPENSA ====================== */}
+      {/* ====================== BANNER CONTA PAUSADA ====================== */}
       {business.suspended && (
         <div className="bg-red-50 border-2 border-red-300 rounded-2xl p-5 flex items-start gap-4">
           <XCircle className="w-8 h-8 text-red-500 flex-shrink-0 mt-0.5" />
@@ -165,199 +143,12 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {/* ====================== BANNER FATURA VENCIDA ====================== */}
-      {overdueInvoice && !business.suspended && (
-        <div className="bg-orange-50 border-2 border-orange-300 rounded-2xl p-5 flex items-start gap-4">
-          <AlertCircle className="w-7 h-7 text-orange-500 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-bold text-orange-700">{messages.dashboard.overdueTitle}</p>
-            <p className="text-orange-600 text-sm mt-1">
-              {formatMsg(messages.dashboard.overdueDetail, {
-                amount: formatCurrencyForLocale(
-                  locale === "pt"
-                    ? overdueInvoice.amountCents
-                    : calculateBookingsAmountCents(overdueInvoice.bookingCount, locale),
-                  locale
-                ),
-                count: overdueInvoice.bookingCount,
-                month: format(
-                  new Date(overdueInvoice.year, overdueInvoice.month - 1),
-                  messages.common.monthSlashYearFormat,
-                  { locale: dateLocale }
-                ),
-              })}
-            </p>
-            <p className="text-orange-500 text-sm mt-1">{messages.dashboard.overdueWarning}</p>
-            <p className="text-orange-500 text-sm mt-1 font-medium">{messages.dashboard.contactEmail}</p>
-          </div>
-        </div>
-      )}
-
-      {/* ====================== CARD DE FATURAMENTO DO MÊS ====================== */}
-      <div className="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
-        <div className="bg-gradient-to-r from-orange-400 to-orange-500 px-6 py-4 flex items-center gap-3">
-          <Info className="w-5 h-5 text-white/80 flex-shrink-0" />
-          <div>
-            <p className="text-white font-bold">{messages.dashboard.billingTitle}</p>
-            <p className="text-orange-100 text-xs">
-              {formatMsg(messages.dashboard.billingSubtitle, { price: unitPriceFormatted })}
-            </p>
-          </div>
-        </div>
-
-        <div className="p-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Mês atual */}
-            <div className="bg-orange-50 rounded-xl p-4 border border-orange-100">
-              <p className="text-xs text-orange-500 font-semibold uppercase tracking-wide mb-1">
-                {format(now, messages.common.monthYearFormat, { locale: dateLocale })}
-              </p>
-              <p className="text-3xl font-extrabold text-gray-800">{thisMonthBookings}</p>
-              <p className="text-sm text-gray-500 mt-0.5">{messages.dashboard.bookingsUnit}</p>
-              <div className="mt-3 pt-3 border-t border-orange-100">
-                <p className="text-xs text-gray-400">{messages.dashboard.estimatedValue}</p>
-                <p className="text-xl font-bold text-orange-500">
-                  {formatCurrencyForLocale(
-                    calculateBookingsAmountCents(thisMonthBookings, locale),
-                    locale
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {/* Status da fatura atual */}
-            <div className="bg-white rounded-xl p-4 border border-gray-100">
-              <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">
-                {messages.dashboard.invoiceStatusTitle}
-              </p>
-              {currentInvoice ? (
-                <>
-                  <div
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold mt-1 ${
-                      currentInvoice.status === "PAID"
-                        ? "bg-green-100 text-green-700"
-                        : currentInvoice.status === "OVERDUE"
-                        ? "bg-red-100 text-red-600"
-                        : "bg-yellow-100 text-yellow-700"
-                    }`}
-                  >
-                    {currentInvoice.status === "PAID" ? (
-                      <><CheckCircle className="w-4 h-4" /> {messages.dashboard.invoicePaid}</>
-                    ) : currentInvoice.status === "OVERDUE" ? (
-                      <><XCircle className="w-4 h-4" /> {messages.dashboard.invoiceOverdue}</>
-                    ) : (
-                      <><AlertCircle className="w-4 h-4" /> {messages.dashboard.invoicePending}</>
-                    )}
-                  </div>
-                  <p className="text-xs text-gray-400 mt-2">
-                    {messages.dashboard.dueOn}{" "}
-                    {format(new Date(currentInvoice.dueDate), messages.common.dateShortFormat, {
-                      locale: dateLocale,
-                    })}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold mt-1 bg-green-100 text-green-700">
-                    <CheckCircle className="w-4 h-4" /> {messages.dashboard.upToDate}
-                  </div>
-                  <p className="text-xs text-gray-400 mt-2">{messages.dashboard.generatedEndOfMonth}</p>
-                </>
-              )}
-            </div>
-
-            {/* Regras */}
-            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-              <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide mb-3">
-                {messages.dashboard.howItWorks}
-              </p>
-              <ul className="space-y-2 text-xs text-gray-500">
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-400 font-bold flex-shrink-0">
-                    {unitPriceFormatted}
-                  </span>
-                  {messages.dashboard.rulePerBooking}
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-400 font-bold flex-shrink-0">📅</span>
-                  {messages.dashboard.ruleEndOfMonth}
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-400 font-bold flex-shrink-0">💳</span>
-                  {messages.dashboard.rulePaymentMethod}
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-red-400 font-bold flex-shrink-0">⛔</span>
-                  {messages.dashboard.ruleNoPayment}
-                </li>
-              </ul>
-              <a
-                href="mailto:suporte@agenda-e-dolphin.com"
-                className="mt-3 text-xs text-orange-500 font-medium hover:text-orange-600 block"
-              >
-                suporte@agenda-e-dolphin.com →
-              </a>
-            </div>
-          </div>
-
-          {/* Histórico de faturas */}
-          {business.invoices.length > 0 && (
-            <div className="mt-5 pt-5 border-t border-gray-100">
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">
-                {messages.dashboard.invoiceHistory}
-              </p>
-              <div className="space-y-2">
-                {business.invoices.map((inv) => (
-                  <div
-                    key={inv.id}
-                    className="flex items-center justify-between py-2 px-3 rounded-xl bg-gray-50 border border-gray-100"
-                  >
-                    <div>
-                      <span className="text-sm font-semibold text-gray-700">
-                        {format(new Date(inv.year, inv.month - 1), messages.common.monthYearFormat, {
-                          locale: dateLocale,
-                        })}
-                      </span>
-                      <span className="text-xs text-gray-400 ml-2">
-                        {inv.bookingCount} {messages.dashboard.bookingsUnit}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold text-gray-700">
-                        {formatCurrencyForLocale(
-                          locale === "pt"
-                            ? inv.amountCents
-                            : calculateBookingsAmountCents(inv.bookingCount, locale),
-                          locale
-                        )}
-                      </span>
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                          inv.status === "PAID"
-                            ? "bg-green-100 text-green-600"
-                            : inv.status === "OVERDUE"
-                            ? "bg-red-100 text-red-600"
-                            : "bg-yellow-100 text-yellow-600"
-                        }`}
-                      >
-                        {inv.status === "PAID"
-                          ? `✓ ${messages.dashboard.invoicePaid}`
-                          : inv.status === "OVERDUE"
-                          ? messages.dashboard.invoiceOverdue
-                          : messages.dashboard.invoicePending}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
       {/* ====================== BOAS VINDAS + LINK ====================== */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
+          <span className="inline-flex items-center gap-1.5 bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+            {messages.dashboard.freePlanBadge}
+          </span>
           <h1 className="text-2xl font-bold text-gray-800">
             {formatMsg(messages.dashboard.greeting, { name: firstName })}
           </h1>
