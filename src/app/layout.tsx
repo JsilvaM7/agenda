@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { Providers } from "@/components/Providers";
+import GlobalAdBanner from "@/components/GlobalAdBanner";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/dictionaries";
 import { getHtmlLang } from "@/lib/i18n/types";
@@ -44,6 +45,7 @@ export default async function RootLayout({
       <body className={`${inter.className} bg-orange-50 text-gray-800 antialiased min-h-screen`}>
         <Providers initialLocale={locale}>
           {children}
+          <GlobalAdBanner />
           <Toaster
             position="top-center"
             toastOptions={{
