@@ -93,7 +93,7 @@ export default function GlobalAdBanner() {
 
   return (
     <div
-      className="fixed bottom-3 right-2.5 md:bottom-auto md:top-[82px] md:right-3 z-40 w-[142px] md:w-[170px] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.35)] flex flex-col items-stretch transition-all duration-300"
+      className="fixed top-[74px] right-2.5 md:top-[82px] md:right-3 z-40 w-[136px] md:w-[170px] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.35)] flex flex-col items-stretch transition-all duration-300"
       aria-label="Publicidade"
     >
       <button
